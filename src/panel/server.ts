@@ -1,0 +1,218 @@
+// Painel web do mcp-guard — servidor HTTP local (só loopback).
+//
+// Serve o painel estático (dist/public) e a API de varredura:
+//   GET  /api/health   → { status, version }
+//   POST /api/scan     → { kind, url | command, args } → ScanReport (JSON)
+//
+// Segurança (baseline A7/A8/A9/A20):
+// - escuta só em loopback por padrão; --allow-remote é explícito e avisado;
+// - headers de segurança em toda resposta (CSP restritiva, nosniff, etc.);
+// - body limitado a 64 KB; timeout de 35 s por requisição;
+// - entrada validada com Zod; erro genérico + id, sem stack trace;
+// - rate limit simples: 1 varredura a cada 2 s por IP;
+// - sem CORS: só a mesma origem chama a API (o painel é servido daqui);
+// - logs sem dado sensível (só método, rota, status e duração).
+
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { z } from "zod";
+import { scanTarget, ScanError, SCANNER_VERSION } from "../scanner/scan.js";
+
+export const MAX_BODY_BYTES = 64 * 1024;
+export const REQUEST_TIMEOUT_MS = 35_000;
+export const MIN_SCAN_INTERVAL_MS = 2_000;
+
+const SECURITY_HEADERS: Record<string, string> = {
+  "content-security-policy":
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "no-referrer",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=()",
+  "cross-origin-opener-policy": "same-origin",
+};
+
+const MIME: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+};
+
+const scanRequestSchema = z.union([
+  z.object({ kind: z.literal("stdio"), command: z.string().min(1).max(2000) }),
+  z.object({ kind: z.literal("http"), url: z.string().min(1).max(2048) }),
+  z.object({ kind: z.literal("demo"), demo: z.enum(["vulnerable", "safe"]) }),
+]);
+
+export interface ServeOptions {
+  port: number;
+  host: string;
+}
+
+const lastScanByIp = new Map<string, number>();
+
+function sendJson(res: ServerResponse, status: number, payload: unknown): void {
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(key, value);
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(payload));
+}
+
+function sendError(res: ServerResponse, status: number, message: string): void {
+  sendJson(res, status, { error: message, requestId: `req-${Date.now().toString(36)}` });
+}
+
+async function readBody(req: IncomingMessage): Promise<string> {
+  const chunks: Buffer[] = [];
+  let total = 0;
+  for await (const chunk of req) {
+    const buffer = chunk as Buffer;
+    total += buffer.length;
+    if (total > MAX_BODY_BYTES) {
+      throw new Error("Body grande demais.");
+    }
+    chunks.push(buffer);
+  }
+  return Buffer.concat(chunks).toString("utf-8");
+}
+
+function publicDir(): string {
+  // Em desenvolvimento e nos testes (src/panel) o painel está em
+  // src/public; no build (dist/src/panel) está em dist/public. Resolve o
+  // diretório que existir — nunca um caminho quebrado em silêncio.
+  const here = fileURLToPath(new URL(".", import.meta.url));
+  const candidates = [join(here, "..", "public"), join(here, "..", "..", "public")];
+  for (const candidate of candidates) {
+    if (existsSync(candidate)) return candidate;
+  }
+  return candidates[0] ?? join(here, "..", "public");
+}
+
+function demoTarget(demo: "vulnerable" | "safe"): { kind: "stdio"; command: string } {
+  const examplesDir = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "examples");
+  const file = demo === "vulnerable" ? "vulnerable-server.js" : "safe-server.js";
+  return { kind: "stdio", command: `node ${join(examplesDir, file)}` };
+}
+
+/** Cria o servidor do painel (sem escutar) — usado nos testes. */
+export function createPanelServer(): Server {
+  const root = publicDir();
+
+  return createServer((req, res) => {
+    const startedAt = Date.now();
+    const timer = setTimeout(() => {
+      if (!res.writableEnded) {
+        sendError(res, 408, "Tempo esgotado.");
+      }
+    }, REQUEST_TIMEOUT_MS);
+    timer.unref();
+    res.on("finish", () => {
+      clearTimeout(timer);
+      const method = req.method ?? "?";
+      const path = (req.url ?? "?").split("?")[0] ?? "?";
+      process.stderr.write(`[painel] ${method} ${path} ${String(res.statusCode)} ${String(Date.now() - startedAt)}ms\n`);
+    });
+
+    void (async () => {
+      const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "127.0.0.1"}`);
+      const path = url.pathname;
+
+      if (req.method === "GET" && path === "/api/health") {
+        sendJson(res, 200, { status: "ok", version: SCANNER_VERSION });
+        return;
+      }
+
+      if (req.method === "POST" && path === "/api/scan") {
+        const ip = req.socket.remoteAddress ?? "desconhecido";
+        const last = lastScanByIp.get(ip) ?? 0;
+        if (Date.now() - last < MIN_SCAN_INTERVAL_MS) {
+          sendError(res, 429, "Muitas varreduras. Aguarde um instante e tente de novo.");
+          return;
+        }
+        lastScanByIp.set(ip, Date.now());
+        let raw: string;
+        try {
+          raw = await readBody(req);
+        } catch {
+          sendError(res, 413, "Requisição grande demais.");
+          return;
+        }
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          sendError(res, 400, "JSON inválido.");
+          return;
+        }
+        const validated = scanRequestSchema.safeParse(parsed);
+        if (!validated.success) {
+          sendError(res, 400, "Requisição inválida: verifique o alvo informado.");
+          return;
+        }
+        const input = validated.data;
+        try {
+          const report = await scanTarget(
+            input.kind === "demo" ? demoTarget(input.demo) : input,
+          );
+          sendJson(res, 200, report);
+        } catch (error) {
+          if (error instanceof ScanError) {
+            sendError(res, 502, error.message);
+            return;
+          }
+          if (error instanceof z.ZodError) {
+            sendError(res, 400, "Requisição inválida: verifique o alvo informado.");
+            return;
+          }
+          sendError(res, 500, "Erro interno ao varrer o servidor.");
+        }
+        return;
+      }
+
+      if (req.method === "GET") {
+        const filePath = path === "/" ? "index.html" : path.replace(/^\/+/, "");
+        if (filePath.includes("..") || filePath.includes("\0")) {
+          sendError(res, 400, "Caminho inválido.");
+          return;
+        }
+        const full = join(root, filePath);
+        try {
+          const content = await readFile(full);
+          for (const [key, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(key, value);
+          res.writeHead(200, {
+            "content-type": MIME[extname(full)] ?? "application/octet-stream",
+            "cache-control": "no-store",
+          });
+          res.end(content);
+        } catch {
+          sendError(res, 404, "Não encontrado.");
+        }
+        return;
+      }
+
+      sendError(res, 405, "Método não permitido.");
+    })().catch(() => {
+      if (!res.writableEnded) sendError(res, 500, "Erro interno.");
+    });
+  });
+}
+
+export async function servePanel(options: ServeOptions): Promise<void> {
+  const { port, host } = options;
+  const server = createPanelServer();
+
+  await new Promise<void>((resolve) => {
+    server.listen(port, host, () => {
+      process.stderr.write(
+        `mcp-guard — painel em http://${host}:${String(port)} (só local; Ctrl+C para parar)\n`,
+      );
+      resolve();
+    });
+  });
+}

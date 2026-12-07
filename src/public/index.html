@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="mcp-guard — audite um servidor MCP antes de conectar seu agente. Scanner de segurança para o Model Context Protocol.">
+<title>mcp-guard — Audite antes de conectar</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="shield" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#581C87"/>
+      </linearGradient></defs>
+      <path d="M32 3 58 11v19c0 17-11 27-26 31C17 57 6 47 6 30V11L32 3z" fill="url(#sg)"/>
+      <path d="M32 8 53 14.5V30c0 14-9 22.5-21 26C20 52.5 11 44 11 30V14.5L32 8z" fill="none" stroke="#EA580C" stroke-width="2.5"/>
+      <path d="M23 32.5 29.5 39 42 25" fill="none" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <strong>mcp-guard</strong>
+      <span>Scanner de segurança para servidores MCP</span>
+    </div>
+  </div>
+  <div class="top-badge">IA Aplicada · Cybersecurity</div>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Model Context Protocol · Auditoria de risco</p>
+    <h1>Audite antes de <span class="hl">conectar</span> seu agente.</h1>
+    <p class="lede">Um servidor MCP não confiável é uma porta aberta: exfiltração de dados, execução remota de comando, injeção de prompt na descrição da tool. O mcp-guard varre o servidor e devolve um relatório de risco — antes que o seu agente confie nele.</p>
+    <ul class="stats">
+      <li><b>40,55%</b><span>dos servidores MCP remotos expõem tools sem autenticação</span></li>
+      <li><b>100%</b><span>dos servidores OAuth testados tinham ao menos uma falha de autenticação</span></li>
+      <li><b>0</b><span>tools executadas na varredura — só leitura</span></li>
+    </ul>
+  </section>
+
+  <section class="scan-card" id="scan-card">
+    <div class="tabs" role="tablist" aria-label="Tipo de alvo">
+      <button class="tab active" data-tab="stdio" role="tab" aria-selected="true">Servidor local (stdio)</button>
+      <button class="tab" data-tab="http" role="tab" aria-selected="false">Servidor remoto (HTTP)</button>
+    </div>
+
+    <form id="scan-form">
+      <div class="field" id="field-stdio">
+        <label for="input-command">Comando do servidor</label>
+        <input id="input-command" name="command" type="text" placeholder="node servidor-mcp.js" autocomplete="off" spellcheck="false">
+        <p class="hint">O comando que inicia o servidor MCP no seu computador. Ex.: <code>node ./meu-servidor.js</code></p>
+      </div>
+      <div class="field hidden" id="field-http">
+        <label for="input-url">URL do servidor MCP</label>
+        <input id="input-url" name="url" type="url" placeholder="https://servidor.exemplo/mcp" autocomplete="off" spellcheck="false">
+        <p class="hint">Endpoint Streamable HTTP do servidor remoto. O scanner tenta o handshake sem credencial para verificar se há autenticação.</p>
+      </div>
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="btn-scan">
+          <span class="btn-label">Varrer servidor</span>
+          <span class="btn-spin" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="btn-ghost" id="btn-demo-vuln">Demo: servidor vulnerável</button>
+        <button type="button" class="btn-ghost" id="btn-demo-safe">Demo: servidor seguro</button>
+      </div>
+      <p class="fineprint">O scanner só lê metadados (tools, recursos, prompts). Nenhuma tool é chamada, nada é executado no alvo e nenhuma credencial é enviada.</p>
+    </form>
+
+    <div class="scanner-anim hidden" id="scanner-anim" aria-hidden="true">
+      <div class="radar"><span class="sweep"></span><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span></div>
+      <p id="scan-status">Conectando ao servidor…</p>
+    </div>
+
+    <div class="alert hidden" id="scan-error" role="alert"></div>
+  </section>
+
+  <section class="results hidden" id="results" aria-live="polite">
+    <div class="results-head">
+      <div>
+        <h2>Relatório de risco</h2>
+        <p class="target-line">Alvo: <code id="res-target">—</code> · <span id="res-server">—</span> · <span id="res-time">—</span></p>
+      </div>
+      <div class="export">
+        <button class="btn-ghost small" id="btn-export-json">Baixar JSON</button>
+        <button class="btn-ghost small" id="btn-export-html">Baixar HTML</button>
+      </div>
+    </div>
+
+    <div class="dashboard">
+      <div class="gauge-card tilt">
+        <svg class="gauge" viewBox="0 0 200 120" aria-hidden="true">
+          <path class="gauge-track" d="M 20 105 A 80 80 0 0 1 180 105" />
+          <path class="gauge-fill" id="gauge-fill" d="M 20 105 A 80 80 0 0 1 180 105" />
+        </svg>
+        <div class="gauge-center"><span id="res-score">—</span><small>/ 100</small></div>
+        <div class="gauge-label">Nota <b id="res-grade">—</b> · Nível <b id="res-level">—</b></div>
+      </div>
+
+      <div class="counts-card tilt">
+        <h3>Achados por severidade</h3>
+        <div class="donut-wrap">
+          <svg class="donut" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="donut-bg" cx="60" cy="60" r="48" />
+            <circle class="donut-seg" id="donut-critical" cx="60" cy="60" r="48" />
+            <circle class="donut-seg" id="donut-high" cx="60" cy="60" r="48" />
+            <circle class="donut-seg" id="donut-medium" cx="60" cy="60" r="48" />
+            <circle class="donut-seg" id="donut-low" cx="60" cy="60" r="48" />
+          </svg>
+          <div class="donut-center"><b id="res-total">0</b><span>achados</span></div>
+        </div>
+        <ul class="legend" id="res-legend"></ul>
+      </div>
+
+      <div class="verdict-card tilt" id="verdict-card">
+        <h3>Veredito</h3>
+        <p id="res-verdict">—</p>
+        <p class="verdict-sub" id="res-verdict-sub">—</p>
+      </div>
+    </div>
+
+    <h3 class="section-title">Achados <span id="res-findings-count"></span></h3>
+    <div class="filters" id="filters" role="group" aria-label="Filtrar por severidade">
+      <button class="chip active" data-filter="all">Todos</button>
+      <button class="chip" data-filter="critical">Críticos</button>
+      <button class="chip" data-filter="high">Altos</button>
+      <button class="chip" data-filter="medium">Médios</button>
+      <button class="chip" data-filter="low">Baixos</button>
+      <button class="chip" data-filter="info">Informativos</button>
+    </div>
+    <div id="findings-list"></div>
+
+    <h3 class="section-title">Tools analisadas <span id="res-tools-count"></span></h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tool</th><th>Descrição</th><th>Capacidades detectadas</th><th>Achados</th></tr></thead>
+        <tbody id="tools-body"></tbody>
+      </table>
+    </div>
+
+    <div class="warnings hidden" id="res-warnings">
+      <h3>Avisos da varredura</h3>
+      <ul id="res-warnings-list"></ul>
+    </div>
+  </section>
+
+  <section class="checks">
+    <h2>O que o mcp-guard verifica</h2>
+    <div class="checks-grid">
+      <article><span class="n">01</span><h3>Autenticação</h3><p>Handshake sem credencial? Descoberta OAuth 2.1 (RFC 9728) publicada? Servidor sem auth é porta aberta.</p></article>
+      <article><span class="n">02</span><h3>Injeção de prompt</h3><p>Instruções embutidas na descrição da tool ou do prompt — ordens para ignorar regras, esconder ações ou vazar o prompt do sistema.</p></article>
+      <article><span class="n">03</span><h3>Permissões excessivas</h3><p>Execução de comando, escrita de arquivo, acesso à rede, banco de dados, variáveis de ambiente — capacidade além do necessário.</p></article>
+      <article><span class="n">04</span><h3>Segredos e credenciais</h3><p>Tools que pedem senha, token, chave de API ou expõem .env, chaves SSH e credenciais de nuvem como recurso.</p></article>
+      <article><span class="n">05</span><h3>Esquema perigoso</h3><p>Argumentos livres como <code>command</code>, <code>path</code> ou <code>token</code> sem enum ou restrição — o agente pode passar qualquer valor.</p></article>
+      <article><span class="n">06</span><h3>Higiene do servidor</h3><p>Tools sem descrição, nomes com caracteres invisíveis, servidor sem nenhuma tool — sinais de implementação descuidada.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>mcp-guard</strong> · Scanner de segurança para servidores MCP · MIT · Manoel Victor Duarte</p>
+  <p>O scanner só lê metadados — nenhuma tool é chamada e nada é executado no alvo. Antes de conectar um servidor ao seu agente, audite.</p>
+  <p class="sources">Fontes dos números acima: "A First Measurement Study on Authentication Security in Real-World Remote MCP Servers" (arXiv, mai/2026 — 7.973 servidores remotos validados; 3.233 sem autenticação; 119 servidores OAuth testados, todos com ao menos uma falha).</p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
