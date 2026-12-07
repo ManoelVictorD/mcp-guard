@@ -115,6 +115,13 @@ async function cmdScan(flags: Map<string, string | true>): Promise<void> {
   const rendered =
     format === "json" ? renderJson(report) : format === "html" ? renderHtml(report) : renderTable(report);
 
+  // Código de saída: 0 = sem achado crítico/alto; 1 = há crítico ou alto.
+  // (Útil em CI: falhe o pipeline quando o servidor for arriscado.)
+  // Vale com --out também: o relatório é salvo E o código reflete o risco.
+  if (report.summary.counts.critical > 0 || report.summary.counts.high > 0) {
+    process.exitCode = 1;
+  }
+
   if (out) {
     try {
       writeFileSync(out, rendered, "utf-8");
@@ -126,12 +133,6 @@ async function cmdScan(flags: Map<string, string | true>): Promise<void> {
     return;
   }
   process.stdout.write(`${rendered}\n`);
-
-  // Código de saída: 0 = sem achado crítico/alto; 1 = há crítico ou alto.
-  // (Útil em CI: falhe o pipeline quando o servidor for arriscado.)
-  if (report.summary.counts.critical > 0 || report.summary.counts.high > 0) {
-    process.exitCode = 1;
-  }
 }
 
 export async function main(argv: string[]): Promise<void> {

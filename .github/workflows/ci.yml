@@ -40,10 +40,10 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
-      - name: Testes
-        run: npm test
       - name: Build
         run: npm run build
+      - name: Testes
+        run: npm test
 
   gitleaks:
     name: Gitleaks (segredos no histórico)

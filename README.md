@@ -81,15 +81,11 @@ mcp-guard scan --url http://localhost:3456/mcp --format html --out relatorio.htm
 echo $?   # 0 = sem achado alto/crítico, 1 = risco encontrado
 ```
 
-**Pontuação:** 0–100, nota de A a E e nível de risco:
-
-| Nota | Pontuação | Nível |
-| ---- | --------- | ----- |
-| A | 90–100 | Baixo |
-| B | 70–89 | Baixo |
-| C | 50–69 | Moderado |
-| D | 25–49 | Alto |
-| E | 0–24 | Crítico |
+**Pontuação:** 0–100, nota de A a E e nível de risco. A **nota** segue a
+pontuação (A: 90–100, B: 75–89, C: 60–74, D: 40–59, E: 0–39). O **nível**
+segue a pior severidade presente — um único achado crítico já coloca o
+servidor no nível Crítico, mesmo com nota numérica razoável. A nota nunca
+é "compensada" por achados bons.
 
 ### Painel web local
 
