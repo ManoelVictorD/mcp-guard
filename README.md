@@ -141,6 +141,16 @@ npm run build       # tsc + cópia dos arquivos do painel
 
 Arquitetura e decisões: [`docs/architecture.md`](docs/architecture.md).
 
+## Próximos passos
+
+- **Fuzzing** das regras de detecção (elevar o Scorecard e endurecer os padrões).
+- **Selo OpenSSF Best Practices** (CII) e releases assinadas (proveniência SLSA).
+- **Mais transportes**: varredura de servidores MCP locais por `stdio` já existe;
+  avaliar suporte a `SSE` remoto dedicado e a autenticação OAuth 2.1 na varredura.
+- **Mais checks**: detecção de exfiltração via `resources`, e de tools que
+  pedem dados sensíveis em esquemas aninhados.
+- **Publicação no npm** (`mcp-guard` como pacote instalável globalmente).
+
 ## Licença
 
 MIT — veja [`LICENSE`](LICENSE). Autor: Manoel Victor Duarte.

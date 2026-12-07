@@ -67,4 +67,23 @@ Estão **fora** do escopo:
   a cada versão.
 - Nenhum segredo é commitado: o CI usa Gitleaks com `fetch-depth: 0`.
 
+## Plano de resposta a incidentes
+
+Quando uma vulnerabilidade ou incidente for encontrado neste projeto:
+
+1. **Quem age:** o mantenedor (Manoel Victor Duarte) — reporte pelo canal
+   acima; se ele estiver indisponível, qualquer colaborador pode abrir o
+   advisory privado e iniciar a contenção.
+2. **Conter:** se um segredo vazou, revogá-lo imediatamente; se uma
+   versão publicada está vulnerável, marcá-la como insegura (advisory) e
+   publicar a correção; se o CI foi comprometido, revogar os tokens e
+   revisar os últimos commits.
+3. **Prazo:** confirmação em até 3 dias úteis; vulnerabilidade crítica
+   corrigida antes da divulgação pública (divulgação coordenada).
+4. **Comunicar:** detalhes publicados no advisory do GitHub e na entrada
+   do `CHANGELOG.md` da versão de correção; usuários afetados avisados
+   pelo mesmo canal.
+5. **Registrar:** post-mortem curto no `THREAT-MODEL.md` (o que aconteceu,
+   causa raiz, o que mudou para não repetir).
+
 Veja o modelo de ameaças completo em [`THREAT-MODEL.md`](THREAT-MODEL.md).
