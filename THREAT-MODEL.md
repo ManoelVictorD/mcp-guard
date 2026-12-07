@@ -195,3 +195,31 @@ o avalia como código e nunca o usa para decidir o próprio comportamento
 Este documento é revisado sempre que: uma nova primitiva do MCP é
 suportada, um controle muda de estado, ou uma vulnerabilidade é
 encontrada no scanner. A versão vigente acompanha a versão do pacote.
+
+## 9. Exceções registradas (baseline §5)
+
+### EXC-01 — A3: 4 alertas de code scanning com severidade error (Scorecard)
+
+- **Item:** A3 (análise estática bloqueante).
+- **Motivo:** os 4 alertas abertos são da ferramenta Scorecard
+  (Fuzzing, CII Best Practices, Maintained, Code-Review), não do
+  CodeQL — o CodeQL (`security-extended`) reporta 0 findings e o job
+  está verde. Maintained = 0 porque o repositório tem 1 dia de vida;
+  Code-Review = 0 porque o fluxo do projeto não usa PR obrigatório
+  (decisão da baseline A15); Fuzzing e CII Best Practices são
+  melhorias P2 (sem fuzzer integrado; sem selo OpenSSF ainda).
+- **Risco aceito:** nenhum achado de SAST no código; os alertas são de
+  higiene de supply-chain, não vulnerabilidades.
+- **Gatilho de revisita:** auditoria mensal; PRs com review passam a
+  existir quando os PRs do Dependabot forem triados.
+- **Prazo máximo:** 2027-01-07.
+
+### Pontuação OpenSSF Scorecard (A18)
+
+- **7,0/10** em 2026-12-07 (primeira medição). Notas 10 em:
+  Dependency-Update-Tool, Dangerous-Workflow, Security-Policy,
+  Binary-Artifacts, SAST, Token-Permissions, Pinned-Dependencies,
+  Vulnerabilities e License. Notas 0 em: Maintained, Code-Review,
+  CII-Best-Practices, Fuzzing e Contributors (contribuidor único).
+  Inconclusivos (-1): CI-Tests, Packaging, Signed-Releases e
+  Branch-Protection (avaliar na próxima medição).
