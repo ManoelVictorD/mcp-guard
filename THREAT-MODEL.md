@@ -113,8 +113,10 @@ o avalia como código e nunca o usa para decidir o próprio comportamento
     `X-Frame-Options: DENY`, `Referrer-Policy`,
     `Permissions-Policy`, `Cross-Origin-Opener-Policy`.
   - Validação Zod em toda entrada; erros genéricos (sem vazar detalhes
-    internos); rate limit de 1 varredura a cada 2 s por IP; timeout de
-    35 s por requisição.
+    internos); rate limit por operação e por IP — teto de 120/min por
+    operação em janela deslizante (`src/panel/rateLimit.ts`, baseline
+    M2) MAIS o intervalo mínimo anti-rajada de 1 varredura a cada 2 s
+    por IP só para `POST /api/scan`; timeout de 35 s por requisição.
   - Logs sem dados sensíveis.
 
 ### T6 — Supply chain: dependência ou Action comprometida
@@ -136,6 +138,11 @@ o avalia como código e nunca o usa para decidir o próprio comportamento
 - **Controles:**
   - O scanner **nunca envia credenciais**: a conexão é feita sem
     `Authorization`, sem `authProvider` e sem variáveis de ambiente.
+  - URL com credencial embutida (`http://usuario:senha@host/...`) é
+    rejeitada na validação do alvo (`src/scanner/validate.ts`) — ela
+    iria para o relatório (`target`/`targetLabel`) e poderia ser
+    enviada pelo transporte. Achado do teste adversário de 2026-12-07
+    (vetor 9), corrigido antes do push.
   - A sonda de auth verifica apenas o *status* (401/403 sem credencial),
     nunca tenta autenticar.
   - O relatório HTML/JSON não inclui cabeçalhos, URLs com credenciais
@@ -159,6 +166,23 @@ o avalia como código e nunca o usa para decidir o próprio comportamento
 | M4 | Sonda de autenticação sem tentar autenticar | ✅ Implementado |
 | M5 | Tetos de tamanho/quantidade e timeouts | ✅ Implementado |
 | M6 | Painel somente loopback, sem CORS | ✅ Implementado |
+
+### Controle de taxa — baseline M2 (rate limiting por operação)
+
+A numeração M1–M6 acima é a do scanner; a baseline v2.3 usa "M2" para
+rate limiting. No mcp-guard o teto é **por operação do painel**
+(`src/panel/rateLimit.ts`): 120 requisições por minuto por operação
+(`scan`, `health`) e por IP, em janela deslizante, com 429 +
+`Retry-After` acima do teto — o scanner nunca chama tools de terceiros,
+então a superfície limitada é a API do painel. O intervalo mínimo
+anti-rajada (1 varredura a cada 2 s por IP) continua existindo em
+paralelo. Testes em `src/__tests__/rateLimit.test.ts` (unidade) e
+`src/__tests__/rateLimit-panel.test.ts` (HTTP real).
+
+Nota de auditoria (2026-12-07): a varredura por grep da baseline não
+encontrou o mecanismo porque o código o chamava de "intervalo mínimo",
+não de "rate limit" — o limite de rajada já existia; o teto de 120/min
+em janela deslizante é novo, da correção da auditoria v2.3.
 
 ## 6. Riscos residuais aceitos
 
@@ -231,3 +255,19 @@ encontrada no scanner. A versão vigente acompanha a versão do pacote.
   CII-Best-Practices, Fuzzing e Contributors (contribuidor único).
   Inconclusivos (-1): CI-Tests, Packaging, Signed-Releases e
   Branch-Protection (avaliar na próxima medição).
+
+### Correções 2026-12-07 (auditoria baseline v2.3)
+
+- **Gitleaks falhando em PRs:** a action `gitleaks-action` v2.3.9 passou
+  a exigir `GITHUB_TOKEN` para varrer pull requests; o job não passava
+  o token e falhava em todo PR (no `main` passava). Corrigido com
+  `GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}` no step do Gitleaks.
+  Evidência: anotações do check-run 146606398947.
+- **Rate limiting por operação (M2 da baseline):** ver §5.
+- **SBOM (A25) e zizmor no CI:** job `sbom` (CycloneDX, artefato por
+  90 dias) e job `zizmor` (auditoria dos workflows, bloqueante) no
+  `ci.yml`; `zizmor .github/workflows/` limpo em 2026-12-07.
+- **Teste adversário (A21):** `docs/TESTE-ADVERSARIO.md` + suíte
+  `src/__tests__/adversario.test.ts` (16 vetores); achado e correção da
+  credencial embutida na URL (vetor 9, ver T7).
+- **Plano de incidente (A26):** `docs/INCIDENT-RESPONSE.md`.

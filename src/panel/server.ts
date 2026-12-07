@@ -9,7 +9,10 @@
 // - headers de segurança em toda resposta (CSP restritiva, nosniff, etc.);
 // - body limitado a 64 KB; timeout de 35 s por requisição;
 // - entrada validada com Zod; erro genérico + id, sem stack trace;
-// - rate limit simples: 1 varredura a cada 2 s por IP;
+// - rate limit por operação e por IP: teto de 120/min (janela
+//   deslizante, `src/panel/rateLimit.ts`, baseline M2) em /api/scan e
+//   /api/health, MAIS o intervalo mínimo anti-rajada de 2 s por IP
+//   só para /api/scan (`MIN_SCAN_INTERVAL_MS`);
 // - sem CORS: só a mesma origem chama a API (o painel é servido daqui);
 // - logs sem dado sensível (só método, rota, status e duração).
 
@@ -20,6 +23,10 @@ import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { scanTarget, ScanError, SCANNER_VERSION } from "../scanner/scan.js";
+import {
+  RATE_LIMIT_MAX_CALLS,
+  rateLimitExceeded,
+} from "./rateLimit.js";
 
 export const MAX_BODY_BYTES = 64 * 1024;
 export const REQUEST_TIMEOUT_MS = 35_000;
@@ -64,7 +71,15 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.end(JSON.stringify(payload));
 }
 
-function sendError(res: ServerResponse, status: number, message: string): void {
+function sendError(
+  res: ServerResponse,
+  status: number,
+  message: string,
+  retryAfterSeconds?: number,
+): void {
+  if (retryAfterSeconds !== undefined) {
+    res.setHeader("retry-after", String(retryAfterSeconds));
+  }
   sendJson(res, status, { error: message, requestId: `req-${Date.now().toString(36)}` });
 }
 
@@ -124,12 +139,33 @@ export function createPanelServer(): Server {
       const path = url.pathname;
 
       if (req.method === "GET" && path === "/api/health") {
+        const ip = req.socket.remoteAddress ?? "desconhecido";
+        const retryAfter = rateLimitExceeded(`health:${ip}`);
+        if (retryAfter !== null) {
+          sendError(
+            res,
+            429,
+            `Limite de ${String(RATE_LIMIT_MAX_CALLS)} requisições por minuto atingido para esta operação. Aguarde ${String(retryAfter)} s e tente novamente.`,
+            retryAfter,
+          );
+          return;
+        }
         sendJson(res, 200, { status: "ok", version: SCANNER_VERSION });
         return;
       }
 
       if (req.method === "POST" && path === "/api/scan") {
         const ip = req.socket.remoteAddress ?? "desconhecido";
+        const retryAfter = rateLimitExceeded(`scan:${ip}`);
+        if (retryAfter !== null) {
+          sendError(
+            res,
+            429,
+            `Limite de ${String(RATE_LIMIT_MAX_CALLS)} varreduras por minuto atingido. Aguarde ${String(retryAfter)} s e tente novamente.`,
+            retryAfter,
+          );
+          return;
+        }
         const last = lastScanByIp.get(ip) ?? 0;
         if (Date.now() - last < MIN_SCAN_INTERVAL_MS) {
           sendError(res, 429, "Muitas varreduras. Aguarde um instante e tente de novo.");

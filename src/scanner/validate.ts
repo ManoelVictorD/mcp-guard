@@ -96,6 +96,23 @@ const httpTargetSchema = z.object({
         return parsed.protocol === "http:" || parsed.protocol === "https:";
       },
       { error: "A URL precisa começar com http:// ou https://." },
+    )
+    .refine(
+      (value) => {
+        // Credencial embutida na URL (http://usuario:senha@host/...) seria
+        // registrada no relatório (target/targetLabel) e poderia ser
+        // enviada pelo transporte — o scanner nunca envia credencial
+        // (THREAT-MODEL T7), então a URL com userinfo é rejeitada aqui,
+        // no ponto único de validação, antes de qualquer conexão.
+        let parsed: URL;
+        try {
+          parsed = new URL(value);
+        } catch {
+          return false;
+        }
+        return parsed.username === "" && parsed.password === "";
+      },
+      { error: "A URL não pode conter usuário ou senha embutidos." },
     ),
 });
 
