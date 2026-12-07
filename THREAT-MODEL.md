@@ -176,6 +176,14 @@ o avalia como código e nunca o usa para decidir o próprio comportamento
    Node 24.22.1, um patch atrás do mínimo recomendado da linha 24
    (24.22.3, release de segurança de 01/dez/2026). O CI usa a versão
    mais recente da linha 24. Recomenda-se atualizar o Node local.
+5. **SSRF via URL do painel:** o painel aceita qualquer URL para varrer
+   (incluindo endereços locais), porque varrer servidores MCP locais é
+   o uso pretendido do scanner (ex.: o exemplo vulnerável em
+   127.0.0.1:3456). Mitigado por: painel somente em loopback (só o dono
+   da máquina alcança o endpoint); o scanner só emite POSTs JSON-RPC
+   do protocolo MCP, sem credenciais e sem seguir redirects para buscar
+   conteúdo arbitrário. Quem opera o painel é quem escolhe o alvo — não
+   há chamada a URL vinda de terceiro.
 
 ## 7. Fora de escopo
 
