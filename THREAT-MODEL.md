@@ -197,8 +197,8 @@ em janela deslizante é novo, da correção da auditoria v2.3.
    positivos e negativos inerentes. Mitigação: exemplos de regressão
    e revisão contínua dos padrões.
 4. **Runtime local desatualizado:** o ambiente de desenvolvimento usa
-   Node 24.22.1, um patch atrás do mínimo recomendado da linha 24
-   (24.22.3, release de segurança de 01/dez/2026). O CI usa a versão
+   Node 24.22.1, atrás do mínimo recomendado da linha 24
+   (24.24.0, release de segurança de 09/dez/2026). O CI usa a versão
    mais recente da linha 24. Recomenda-se atualizar o Node local.
 5. **SSRF via URL do painel:** o painel aceita qualquer URL para varrer
    (incluindo endereços locais), porque varrer servidores MCP locais é
