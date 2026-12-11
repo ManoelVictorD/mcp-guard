@@ -1,3 +1,4 @@
+HTTP 200 — file THREAT-MODEL.md (13832 bytes, sha 00220096a2895cedb9fd0624499dedacfecc7e0a):
 # Modelo de Ameaças — mcp-guard
 
 > Versão 1.0.0 — 2026-12-07. Este documento descreve o que o mcp-guard
@@ -156,6 +157,12 @@ o avalia como código e nunca o usa para decidir o próprio comportamento
   corpo do painel. O pior caso é uma varredura abortada com erro
   genérico, nunca um travamento indefinido.
 
+### T9 — Sondagem silenciosa do repositório — canary token (A49)
+
+- **Vetor:** alguém copia, clona ou sonda o repositório e acessa a URL plantada.
+- **Controle:**
+  - **A49 (canary tokens):** PLANTADA 11/12 — URL: https://canarytokens.com/terms/3vqh39ow2w5ik1ji0b24lweb5/post.jsp, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se a URL for acessada, um alerta vai para o e-mail de monitoramento.
+
 ## 5. Controles MCP (M1–M6)
 
 | ID | Controle | Estado |
@@ -271,4 +278,4 @@ encontrada no scanner. A versão vigente acompanha a versão do pacote.
   `src/__tests__/adversario.test.ts` (16 vetores); achado e correção da
   credencial embutida na URL (vetor 9, ver T7).
 - **Plano de incidente (A26):** `docs/INCIDENT-RESPONSE.md`.
-- **A49 (canary):** PLANTADA 11/12 — URL: http://canarytokens.com/terms/3vqh39ow2w5ik1ji0b24lweb5/post.jsp, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Canary do tipo credencial continua proibida (tripa o Gitleaks).
+

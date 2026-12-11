@@ -1,3 +1,4 @@
+HTTP 200 — file README.md (6959 bytes, sha e74c0eaf5338db38f7acb40e9d7b920faa3565ce):
 # mcp-guard
 
 **Scanner de segurança para servidores MCP — audite antes de conectar seu agente.**
@@ -128,7 +129,10 @@ ele foi construído para não virar vetor de ataque:
 O modelo de ameaças completo está em
 [`THREAT-MODEL.md`](THREAT-MODEL.md) e a política de reporte de
 vulnerabilidades em [`SECURITY.md`](SECURITY.md).
-- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/terms/3vqh39ow2w5ik1ji0b24lweb5/post.jsp — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
+
+## Segurança
+
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/terms/3vqh39ow2w5ik1ji0b24lweb5/post.jsp — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Desenvolvimento
 
@@ -155,3 +159,4 @@ Arquitetura e decisões: [`docs/architecture.md`](docs/architecture.md).
 ## Licença
 
 MIT — veja [`LICENSE`](LICENSE). Autor: Manoel Victor Duarte.
+
