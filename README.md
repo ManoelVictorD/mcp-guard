@@ -1,4 +1,3 @@
-HTTP 200 — file README.md (6959 bytes, sha e74c0eaf5338db38f7acb40e9d7b920faa3565ce):
 # mcp-guard
 
 **Scanner de segurança para servidores MCP — audite antes de conectar seu agente.**
@@ -159,4 +158,5 @@ Arquitetura e decisões: [`docs/architecture.md`](docs/architecture.md).
 ## Licença
 
 MIT — veja [`LICENSE`](LICENSE). Autor: Manoel Victor Duarte.
+
 

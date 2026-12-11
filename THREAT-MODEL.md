@@ -1,4 +1,3 @@
-HTTP 200 — file THREAT-MODEL.md (13832 bytes, sha 00220096a2895cedb9fd0624499dedacfecc7e0a):
 # Modelo de Ameaças — mcp-guard
 
 > Versão 1.0.0 — 2026-12-07. Este documento descreve o que o mcp-guard
@@ -278,4 +277,5 @@ encontrada no scanner. A versão vigente acompanha a versão do pacote.
   `src/__tests__/adversario.test.ts` (16 vetores); achado e correção da
   credencial embutida na URL (vetor 9, ver T7).
 - **Plano de incidente (A26):** `docs/INCIDENT-RESPONSE.md`.
+
 
