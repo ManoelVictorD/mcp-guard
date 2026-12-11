@@ -271,3 +271,4 @@ encontrada no scanner. A versão vigente acompanha a versão do pacote.
   `src/__tests__/adversario.test.ts` (16 vetores); achado e correção da
   credencial embutida na URL (vetor 9, ver T7).
 - **Plano de incidente (A26):** `docs/INCIDENT-RESPONSE.md`.
+- **A49 (canary):** PLANTADA 11/12 — URL: http://canarytokens.com/terms/3vqh39ow2w5ik1ji0b24lweb5/post.jsp, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Canary do tipo credencial continua proibida (tripa o Gitleaks).

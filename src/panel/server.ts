@@ -15,6 +15,12 @@
 //   só para /api/scan (`MIN_SCAN_INTERVAL_MS`);
 // - sem CORS: só a mesma origem chama a API (o painel é servido daqui);
 // - logs sem dado sensível (só método, rota, status e duração).
+// - CSRF/DNS rebinding (A21, passada 4): /api/* exige Origin da mesma
+//   origem e Host loopback (salvo --allow-remote, que é risco assumido
+//   pelo operador). Sem isso, um site malicioso visitado pelo operador
+//   faria POST cross-origin em /api/scan e executaria comandos arbitrários
+//   como o operador — o rate limit não impede, porque o scan executa
+//   no servidor mesmo sem a resposta ser legível cross-origin.
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { existsSync } from "node:fs";
@@ -61,9 +67,51 @@ const scanRequestSchema = z.union([
 export interface ServeOptions {
   port: number;
   host: string;
+  /** O operador expôs o painel na rede de propósito (ver CLI). */
+  allowRemote?: boolean;
 }
 
 const lastScanByIp = new Map<string, number>();
+
+/** Hostname de loopback: localhost, 127.0.0.0/8 ou ::1. */
+export function isLoopbackHostname(hostname: string): boolean {
+  const h = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  return h === "localhost" || h === "::1" || /^127\.\d+\.\d+\.\d+$/.test(h);
+}
+
+/** Extrai só o hostname de um Host/Origin (sem porta, sem colchetes). */
+function hostnameOf(value: string | undefined): string | null {
+  if (value === undefined || value === "") return null;
+  try {
+    return new URL(value.includes("://") ? value : `http://${value}`).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Guarda de CSRF/DNS rebinding para /api/* (A21, passada 4).
+ *
+ * - Host: sem --allow-remote, o Host tem que ser loopback. Um Host
+ *   "evil.example" é o sinal de DNS rebinding (o navegador resolveu o
+ *   domínio do atacante para 127.0.0.1) — a requisição nem chega ao scan.
+ * - Origin: quando presente (navegador), tem que ser a mesma origem do
+ *   Host ou loopback. Site malicioso nenhum passa: o Origin dele difere
+ *   do Host do painel. Ausência de Origin (curl, cliente não-navegador)
+ *   é legítima e passa.
+ * Com --allow-remote a checagem de Host é dispensada (o operador expôs
+ * o painel de propósito); a de Origin continua valendo.
+ */
+export function apiRequestAllowed(req: IncomingMessage, allowRemote = false): boolean {
+  const host = hostnameOf(req.headers.host);
+  if (host === null) return false;
+  if (!allowRemote && !isLoopbackHostname(host)) return false;
+  const origin = req.headers.origin;
+  if (origin === undefined) return true;
+  const originHost = hostnameOf(origin);
+  if (originHost === null) return false;
+  return originHost === host || (isLoopbackHostname(originHost) && isLoopbackHostname(host));
+}
 
 function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(key, value);
@@ -116,8 +164,9 @@ function demoTarget(demo: "vulnerable" | "safe"): { kind: "stdio"; command: stri
 }
 
 /** Cria o servidor do painel (sem escutar) — usado nos testes. */
-export function createPanelServer(): Server {
+export function createPanelServer(options: { allowRemote?: boolean } = {}): Server {
   const root = publicDir();
+  const allowRemote = options.allowRemote ?? false;
 
   return createServer((req, res) => {
     const startedAt = Date.now();
@@ -137,6 +186,13 @@ export function createPanelServer(): Server {
     void (async () => {
       const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "127.0.0.1"}`);
       const path = url.pathname;
+
+      // Guarda de CSRF/DNS rebinding em TODA a API (antes de qualquer
+      // rate limit ou execução — um POST cross-origin nem chega ao scan).
+      if (path.startsWith("/api/") && !apiRequestAllowed(req, allowRemote)) {
+        sendError(res, 403, "Origem não permitida.");
+        return;
+      }
 
       if (req.method === "GET" && path === "/api/health") {
         const ip = req.socket.remoteAddress ?? "desconhecido";
@@ -172,6 +228,15 @@ export function createPanelServer(): Server {
           return;
         }
         lastScanByIp.set(ip, Date.now());
+        // Poda (passada 4): o mapa não cresce com cada IP distinto —
+        // entradas com mais de 60 s são descartadas quando o mapa passa
+        // de 1000 IPs (a janela anti-rajada é de 2 s; 60 s é folga).
+        if (lastScanByIp.size > 1000) {
+          const limite = Date.now() - 60_000;
+          for (const [chave, ts] of lastScanByIp) {
+            if (ts < limite) lastScanByIp.delete(chave);
+          }
+        }
         let raw: string;
         try {
           raw = await readBody(req);
@@ -240,8 +305,8 @@ export function createPanelServer(): Server {
 }
 
 export async function servePanel(options: ServeOptions): Promise<void> {
-  const { port, host } = options;
-  const server = createPanelServer();
+  const { port, host, allowRemote } = options;
+  const server = createPanelServer({ allowRemote: allowRemote ?? false });
 
   await new Promise<void>((resolve) => {
     server.listen(port, host, () => {

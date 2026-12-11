@@ -1,10 +1,13 @@
 // Testes do painel web — HTTP real em porta efêmera.
 import { afterEach, describe, expect, it } from "vitest";
+import { request as httpRequest } from "node:http";
 import { createPanelServer, MIN_SCAN_INTERVAL_MS } from "../panel/server.js";
 import type { Server } from "node:http";
 
 let panel: Server | null = null;
+let panelRemote: Server | null = null;
 let baseUrl = "";
+let baseUrlRemote = "";
 
 async function startPanel(): Promise<void> {
   panel = createPanelServer();
@@ -18,6 +21,38 @@ async function startPanel(): Promise<void> {
   baseUrl = `http://127.0.0.1:${String(address.port)}`;
 }
 
+async function startPanelRemote(): Promise<void> {
+  panelRemote = createPanelServer({ allowRemote: true });
+  await new Promise<void>((resolve) => {
+    panelRemote?.listen(0, "127.0.0.1", () => {
+      resolve();
+    });
+  });
+  const address = panelRemote.address();
+  if (typeof address !== "object" || address === null) throw new Error("Sem endereço.");
+  baseUrlRemote = `http://127.0.0.1:${String(address.port)}`;
+}
+
+/** Requisição HTTP crua (o fetch não permite fixar Host/Origin). */
+function rawRequest(
+  url: string,
+  headers: Record<string, string>,
+  body?: string,
+): Promise<{ status: number; text: string }> {
+  return new Promise((resolve, reject) => {
+    const req = httpRequest(url, { method: "POST", headers }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (chunk: Buffer) => chunks.push(chunk));
+      res.on("end", () => {
+        resolve({ status: res.statusCode ?? 0, text: Buffer.concat(chunks).toString("utf-8") });
+      });
+    });
+    req.on("error", reject);
+    if (body !== undefined) req.write(body);
+    req.end();
+  });
+}
+
 afterEach(async () => {
   if (panel) {
     await new Promise<void>((resolve) => {
@@ -26,6 +61,14 @@ afterEach(async () => {
       });
     });
     panel = null;
+  }
+  if (panelRemote) {
+    await new Promise<void>((resolve) => {
+      panelRemote?.close(() => {
+        resolve();
+      });
+    });
+    panelRemote = null;
   }
 });
 
@@ -98,4 +141,85 @@ describe("painel web", () => {
     });
     expect(second.status).toBe(429);
   }, 30_000);
+
+  // A21, passada 4 — CSRF/DNS rebinding: sem Origin/Host da mesma origem,
+  // a API nem chega a executar o scan (um POST cross-origin executaria
+  // comandos arbitrários como o operador, mesmo sem ler a resposta).
+  it("rejeita /api/scan com Origin de site malicioso (403, sem executar)", async () => {
+    await startPanel();
+    const res = await rawRequest(
+      `${baseUrl}/api/scan`,
+      {
+        "content-type": "application/json",
+        origin: "https://site-malicioso.example",
+      },
+      JSON.stringify({ kind: "stdio", command: "id" }),
+    );
+    expect(res.status).toBe(403);
+  });
+
+  it("rejeita /api/health com Origin de site malicioso (403)", async () => {
+    await startPanel();
+    const res = await rawRequest(`${baseUrl}/api/health`, {
+      origin: "https://site-malicioso.example",
+    });
+    expect(res.status).toBe(403);
+  });
+
+  it("rejeita /api/scan com Host de DNS rebinding (403)", async () => {
+    await startPanel();
+    const res = await rawRequest(
+      `${baseUrl}/api/scan`,
+      {
+        "content-type": "application/json",
+        host: "evil.example",
+        origin: "http://evil.example",
+      },
+      JSON.stringify({ kind: "stdio", command: "id" }),
+    );
+    expect(res.status).toBe(403);
+  });
+
+  it("aceita /api/scan com Origin da mesma origem (passa da guarda)", async () => {
+    await startPanel();
+    await new Promise((resolve) => setTimeout(resolve, MIN_SCAN_INTERVAL_MS + 100));
+    const res = await rawRequest(
+      `${baseUrl}/api/scan`,
+      {
+        "content-type": "application/json",
+        origin: baseUrl,
+      },
+      JSON.stringify({ kind: "http", url: "file:///etc/passwd" }),
+    );
+    // 400 = passou da guarda e caiu na validação do alvo (não 403).
+    expect(res.status).toBe(400);
+  });
+
+  it("com --allow-remote, a guarda de Origin continua valendo", async () => {
+    await startPanelRemote();
+    const port = new URL(baseUrlRemote).port;
+    // Host remoto + Origin de outro site → 403 (CSRF continua bloqueado).
+    const cross = await rawRequest(
+      `${baseUrlRemote}/api/scan`,
+      {
+        "content-type": "application/json",
+        host: `192.168.1.5:${port}`,
+        origin: "https://site-malicioso.example",
+      },
+      JSON.stringify({ kind: "stdio", command: "id" }),
+    );
+    expect(cross.status).toBe(403);
+    // Host remoto + mesma origem → passa da guarda (400 = validação).
+    await new Promise((resolve) => setTimeout(resolve, MIN_SCAN_INTERVAL_MS + 100));
+    const same = await rawRequest(
+      `${baseUrlRemote}/api/scan`,
+      {
+        "content-type": "application/json",
+        host: `192.168.1.5:${port}`,
+        origin: `http://192.168.1.5:${port}`,
+      },
+      JSON.stringify({ kind: "http", url: "file:///etc/passwd" }),
+    );
+    expect(same.status).toBe(400);
+  });
 });

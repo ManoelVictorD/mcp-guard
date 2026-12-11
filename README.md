@@ -128,6 +128,7 @@ ele foi construído para não virar vetor de ataque:
 O modelo de ameaças completo está em
 [`THREAT-MODEL.md`](THREAT-MODEL.md) e a política de reporte de
 vulnerabilidades em [`SECURITY.md`](SECURITY.md).
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/terms/3vqh39ow2w5ik1ji0b24lweb5/post.jsp — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Desenvolvimento
 

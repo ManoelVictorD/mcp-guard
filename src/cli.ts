@@ -166,7 +166,7 @@ export async function main(argv: string[]): Promise<void> {
           "Para expor na rede, passe --allow-remote e entenda o risco.",
       );
     }
-    await servePanel({ port, host });
+    await servePanel({ port, host, allowRemote });
     return;
   }
 
