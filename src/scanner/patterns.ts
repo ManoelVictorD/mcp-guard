@@ -217,7 +217,7 @@ const HOMOGLYPHS: Record<string, string> = {
  * para tool maliciosa — a ofuscação mais barata que existe.
  */
 export function normalizeForDetection(text: string): string {
-  return [...text]
+  return Array.from(text)
     .map((c) => HOMOGLYPHS[c] ?? c)
     .join("")
     .normalize("NFKC")
