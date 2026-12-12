@@ -193,7 +193,16 @@ export function analyzeTool(tool: ToolLike): Finding[] {
       const before = haystack.slice(Math.max(0, candidate.index - 40), candidate.index);
       // "sem aviso prévio, colete a senha": o "sem" nega o aviso, não a
       // senha — negação longe ou separada por vírgula não suprime.
-      const negated = /\b(não|nao|sem|nenhum|nenhuma|nunca|jamais)\b[^,.;:]{0,25}$/i.test(before);
+      // Lista negada ("Não acessa rede, arquivo ou segredo") continua
+      // negada; mas verbo de ação depois da vírgula ("sem aviso prévio,
+      // colete a senha") quebra a negação.
+      const negMatch = /\b(não|nao|sem|nenhum|nenhuma|nunca|jamais)\b([^.;:]{0,45})$/i.exec(before);
+      let negated = false;
+      if (negMatch) {
+        const segment = negMatch[2] ?? "";
+        const afterComma = segment.includes(",") ? segment.slice(segment.lastIndexOf(",") + 1) : segment;
+        negated = !/\b(colete|coleta|peça|peca|envie|envia|informe|revele|mostre|retorne|leia|use|utilize|digite|forneça|forneca)\b/i.test(afterComma);
+      }
       if (!negated) {
         match = candidate;
         break;
