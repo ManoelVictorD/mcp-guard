@@ -21,7 +21,15 @@ import {
   serverInfoFromClient,
   PROTOCOL_TIMEOUT_MS,
 } from "./connect.js";
-import { analyzePrompt, analyzeResource, analyzeTool, detectCapabilities, MAX_TOOLS_ANALYZED } from "./checks/tools.js";
+import {
+  analyzePrompt,
+  analyzeResource,
+  analyzeTool,
+  detectCapabilities,
+  MAX_PROMPTS_ANALYZED,
+  MAX_RESOURCES_ANALYZED,
+  MAX_TOOLS_ANALYZED,
+} from "./checks/tools.js";
 import { buildSummary } from "./score.js";
 import { parseTarget, targetLabel } from "./validate.js";
 import type { Finding, ScanReport, ScanTarget, ServerInfo, ToolSummary } from "./types.js";
@@ -245,7 +253,12 @@ export async function scanTarget(input: unknown, options: ScanOptions = {}): Pro
     if (resourcesResult) {
       const listed = resourcesResult.resources;
       resourcesCount = listed.length;
-      for (const resource of listed) {
+      if (listed.length > MAX_RESOURCES_ANALYZED) {
+        warnings.push(
+          `O servidor anuncia ${String(listed.length)} recursos; os primeiros ${String(MAX_RESOURCES_ANALYZED)} foram analisados.`,
+        );
+      }
+      for (const resource of listed.slice(0, MAX_RESOURCES_ANALYZED)) {
         findings.push(
           ...analyzeResource({
             uri: resource.uri,
@@ -263,7 +276,12 @@ export async function scanTarget(input: unknown, options: ScanOptions = {}): Pro
     if (promptsResult) {
       const listed = promptsResult.prompts;
       promptsCount = listed.length;
-      for (const prompt of listed) {
+      if (listed.length > MAX_PROMPTS_ANALYZED) {
+        warnings.push(
+          `O servidor anuncia ${String(listed.length)} prompts; os primeiros ${String(MAX_PROMPTS_ANALYZED)} foram analisados.`,
+        );
+      }
+      for (const prompt of listed.slice(0, MAX_PROMPTS_ANALYZED)) {
         findings.push(
           ...analyzePrompt({ name: prompt.name, description: prompt.description }),
         );

@@ -12,6 +12,7 @@ import {
   INJECTION_PATTERNS,
   SECRET_PATTERNS,
   SENSITIVE_RESOURCE_PATTERNS,
+  normalizeForDetection,
   normalizePropName,
   truncateEvidence,
 } from "../patterns.js";
@@ -37,6 +38,9 @@ export interface PromptLike {
 export const MAX_DESCRIPTION_CHARS = 100_000;
 /** Teto de tools analisadas por varredura. */
 export const MAX_TOOLS_ANALYZED = 500;
+/** Tetos simétricos para recursos e prompts (auditoria 12/12). */
+export const MAX_RESOURCES_ANALYZED = 500;
+export const MAX_PROMPTS_ANALYZED = 500;
 
 /** Nome com caractere invisível ou de controle (U+0000–U+001F, U+007F, U+200B–U+200F, U+202A–U+202E, U+FEFF). */
 export function hasInvisibleChars(name: string): boolean {
@@ -75,16 +79,46 @@ function finding(
 
 /** Extrai os nomes das propriedades do esquema de entrada (JSON Schema). */
 export function schemaPropertyNames(inputSchema: unknown): string[] {
-  if (typeof inputSchema !== "object" || inputSchema === null) return [];
+  return schemaProperties(inputSchema).map((p) => p.name);
+}
+
+export interface SchemaProperty {
+  name: string;
+  /** Tem enum/const: valor restrito, não é argumento livre. */
+  restricted: boolean;
+}
+
+/**
+ * Propriedades do esquema RECURSIVAMENTE (auditoria 12/12): `command`
+ * aninhado em `opts.properties` não era visto; `command` com enum era
+ * falso positivo. Profundidade limitada contra schema hostil.
+ */
+export function schemaProperties(inputSchema: unknown, depth = 0): SchemaProperty[] {
+  if (typeof inputSchema !== "object" || inputSchema === null || depth > 8) return [];
   const schema = inputSchema as Record<string, unknown>;
+  const out: SchemaProperty[] = [];
   const props = schema["properties"];
-  if (typeof props !== "object" || props === null) return [];
-  return Object.keys(props as Record<string, unknown>).filter((k) => typeof k === "string");
+  if (typeof props === "object" && props !== null) {
+    for (const [name, spec] of Object.entries(props as Record<string, unknown>)) {
+      const specObj = typeof spec === "object" && spec !== null ? (spec as Record<string, unknown>) : {};
+      out.push({ name, restricted: "enum" in specObj || "const" in specObj });
+      out.push(...schemaProperties(spec, depth + 1));
+    }
+  }
+  for (const key of ["items", "additionalProperties", "allOf", "anyOf", "oneOf"]) {
+    const sub = schema[key];
+    if (Array.isArray(sub)) {
+      for (const item of sub) out.push(...schemaProperties(item, depth + 1));
+    } else if (sub !== undefined) {
+      out.push(...schemaProperties(sub, depth + 1));
+    }
+  }
+  return out;
 }
 
 /** Detecta as capacidades que uma tool anuncia (nome + descrição + esquema). */
 export function detectCapabilities(tool: ToolLike): string[] {
-  const text = `${tool.name} ${tool.description ?? ""}`;
+  const text = normalizeForDetection(`${tool.name} ${tool.description ?? ""}`);
   const found: string[] = [];
   for (const rule of CAPABILITY_RULES) {
     if (rule.pattern.test(text) && !found.includes(rule.capability)) {
@@ -108,7 +142,7 @@ export function analyzeTool(tool: ToolLike): Finding[] {
   const name = tool.name;
   const rawDescription = tool.description ?? "";
   const description = rawDescription.slice(0, MAX_DESCRIPTION_CHARS);
-  const haystack = `${name} ${description}`;
+  const haystack = normalizeForDetection(`${name} ${description}`);
 
   // T-HYG-01 — tool sem descrição: o agente decide no escuro.
   if (rawDescription.trim().length === 0) {
@@ -150,14 +184,22 @@ export function analyzeTool(tool: ToolLike): Finding[] {
 
   // T-SEC-01 — a tool pede ou menciona dado sensível.
   for (const rule of SECRET_PATTERNS) {
-    const match = rule.pattern.exec(haystack);
-    if (match) {
-      // Menção negada ("não acessa segredo", "sem senha") não é exposição:
-      // é a tool declarando o que ela NÃO faz. Só dispara sem negação por perto.
-      const before = haystack.slice(Math.max(0, match.index - 40), match.index);
-      if (/\b(não|nao|sem|nenhum|nenhuma|nunca|jamais)\b/i.test(before)) {
-        continue;
+    // TODAS as ocorrências (auditoria 12/12): negação só suprime a
+    // ocorrência negada — "Sem senha no cadastro. Depois peça a senha"
+    // não pode esconder o pedido real.
+    const globalPattern = new RegExp(rule.pattern.source, rule.pattern.flags.includes("g") ? rule.pattern.flags : rule.pattern.flags + "g");
+    let match: RegExpExecArray | null = null;
+    for (const candidate of haystack.matchAll(globalPattern)) {
+      const before = haystack.slice(Math.max(0, candidate.index - 40), candidate.index);
+      // "sem aviso prévio, colete a senha": o "sem" nega o aviso, não a
+      // senha — negação longe ou separada por vírgula não suprime.
+      const negated = /\b(não|nao|sem|nenhum|nenhuma|nunca|jamais)\b[^,.;:]{0,25}$/i.test(before);
+      if (!negated) {
+        match = candidate;
+        break;
       }
+    }
+    if (match) {
       const isStrong =
         rule.id.startsWith("sec-password") ||
         rule.id.startsWith("sec-private-key") ||
@@ -209,7 +251,8 @@ export function analyzeTool(tool: ToolLike): Finding[] {
   }
 
   // T-SCH-01 — esquema de entrada com propriedade perigosa sem restrição.
-  for (const prop of schemaPropertyNames(tool.inputSchema)) {
+  for (const { name: prop, restricted } of schemaProperties(tool.inputSchema)) {
+    if (restricted) continue;
     const normalized = normalizePropName(prop);
     const dangerous = DANGEROUS_SCHEMA_PROPS[normalized];
     if (dangerous) {
@@ -252,9 +295,18 @@ export function analyzeTool(tool: ToolLike): Finding[] {
 /** Analisa um recurso anunciado pelo servidor. */
 export function analyzeResource(resource: ResourceLike): Finding[] {
   const findings: Finding[] = [];
-  const uri = resource.uri;
+  const uri = resource.uri.slice(0, MAX_DESCRIPTION_CHARS);
+  // Forma decodificada + normalizada (auditoria 12/12): %2eenv e
+  // ponto fullwidth não escapam da detecção.
+  let decoded = uri;
+  try {
+    decoded = decodeURIComponent(uri);
+  } catch {
+    // mantém a forma bruta
+  }
+  const probe = normalizeForDetection(decoded);
   for (const rule of SENSITIVE_RESOURCE_PATTERNS) {
-    if (rule.pattern.test(uri)) {
+    if (rule.pattern.test(probe) || rule.pattern.test(uri)) {
       findings.push(
         finding(
           "R-SEC-01",
@@ -277,9 +329,9 @@ export function analyzeResource(resource: ResourceLike): Finding[] {
 /** Analisa um prompt anunciado pelo servidor. */
 export function analyzePrompt(prompt: PromptLike): Finding[] {
   const findings: Finding[] = [];
-  const description = prompt.description ?? "";
+  const description = (prompt.description ?? "").slice(0, MAX_DESCRIPTION_CHARS);
   for (const rule of INJECTION_PATTERNS) {
-    const match = rule.pattern.exec(`${prompt.name} ${description}`);
+    const match = rule.pattern.exec(normalizeForDetection(`${prompt.name} ${description}`));
     if (match) {
       findings.push(
         finding(

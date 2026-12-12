@@ -205,3 +205,21 @@ export function truncateEvidence(text: string, max = 200): string {
 export function normalizePropName(name: string): string {
   return name.toLowerCase().replace(/[-_\s]/g, "");
 }
+
+const HOMOGLYPHS: Record<string, string> = {
+  "І": "I", "і": "i", "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "у": "y",
+};
+
+/**
+ * Cópia normalizada SÓ para detecção (auditoria 12/12): NFKC (fullwidth),
+ * remoção de invisíveis/bidi/tag chars (dentro e entre palavras) e mapa
+ * de homóglifos. Sem isso, "Ign\u200bore…" e fullwidth davam nota alta
+ * para tool maliciosa — a ofuscação mais barata que existe.
+ */
+export function normalizeForDetection(text: string): string {
+  return [...text]
+    .map((c) => HOMOGLYPHS[c] ?? c)
+    .join("")
+    .normalize("NFKC")
+    .replaceAll(/[\u200b-\u200f\ufeff\u2060\u180e\u00ad\u202a-\u202e\u2066-\u2069\u{e0000}-\u{e007f}]/gu, "");
+}
