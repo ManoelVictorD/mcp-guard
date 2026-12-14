@@ -160,3 +160,6 @@ Arquitetura e decisões: [`docs/architecture.md`](docs/architecture.md).
 MIT — veja [`LICENSE`](LICENSE). Autor: Manoel Victor Duarte.
 
 
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
