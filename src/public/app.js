@@ -71,11 +71,24 @@ async function runScan(payload) {
     $("scan-status").textContent = STATUS_STEPS[step];
   }, 2600);
   try {
-    const res = await fetch("/api/scan", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    const doFetch = (token) =>
+      fetch("/api/scan", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(token ? { "x-mcp-guard-token": token } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+    let res = await doFetch(sessionStorage.getItem("mcp-guard-token"));
+    if (res.status === 403) {
+      // Painel exposto (--allow-remote) exige o token impresso na subida.
+      const token = window.prompt("Token do painel (impresso no terminal na subida):");
+      if (token) {
+        sessionStorage.setItem("mcp-guard-token", token);
+        res = await doFetch(token);
+      }
+    }
     const data = await res.json().catch(() => null);
     if (!res.ok) {
       showError((data && data.error) || "Falha na varredura. Verifique o alvo e tente de novo.");

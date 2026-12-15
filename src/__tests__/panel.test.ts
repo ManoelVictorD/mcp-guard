@@ -223,3 +223,23 @@ describe("painel web", () => {
     expect(same.status).toBe(400);
   });
 });
+
+// Regressão auditoria quíntupla 15/12/2026: --allow-remote sem token
+// deixava qualquer cliente de rede executar comando stdio.
+import { panelTokenAllowed } from "../panel/server.js";
+
+describe("panelTokenAllowed", () => {
+  it("modo loopback (sem token) não exige header", () => {
+    expect(panelTokenAllowed({ headers: {} }, undefined)).toBe(true);
+  });
+  it("modo exposto exige o token exato", () => {
+    const token = "a".repeat(48);
+    expect(panelTokenAllowed({ headers: {} }, token)).toBe(false);
+    expect(
+      panelTokenAllowed({ headers: { "x-mcp-guard-token": "b".repeat(48) } }, token),
+    ).toBe(false);
+    expect(
+      panelTokenAllowed({ headers: { "x-mcp-guard-token": token } }, token),
+    ).toBe(true);
+  });
+});

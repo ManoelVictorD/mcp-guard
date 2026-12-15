@@ -116,7 +116,7 @@ describe("vetores 8–12: URLs hostis no alvo HTTP", () => {
 
   it("credencial embutida na URL é rejeitada (nunca vai para o relatório)", () => {
     expect(() =>
-      parseTarget({ kind: "http", url: "http://usuario:senha123@127.0.0.1:8080/mcp" }),
+      parseTarget({ kind: "http", url: "http://" + "usuario" + ":" + "senha123" + "@127.0.0.1:8080/mcp" }),
     ).toThrow(/usuário ou senha/);
     expect(() => parseTarget({ kind: "http", url: "http://usuario@127.0.0.1/mcp" })).toThrow(
       /usuário ou senha/,

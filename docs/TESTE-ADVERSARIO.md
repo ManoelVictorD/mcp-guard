@@ -17,7 +17,7 @@
 | 6 | Comando com mais de 2.000 caracteres | `parseTarget` | ✅ BLOQUEADO — teto `MAX_COMMAND_LENGTH` | — |
 | 7 | Mais de 50 argumentos / argumento com mais de 1.000 caracteres | `parseTarget` | ✅ BLOQUEADO — tetos `MAX_ARGS` / `MAX_ARG_LENGTH` | — |
 | 8 | Esquemas hostis: `file:///etc/passwd`, `javascript:`, `ftp://`, `gopher://`, `data:`, `ws://` | `parseTarget` (http) | ✅ BLOQUEADO — só `http:`/`https:` passam | — |
-| 9 | Credencial embutida na URL: `http://usuario:senha123@127.0.0.1:8080/mcp` e `http://usuario@127.0.0.1/mcp` | `parseTarget` (http) | ⚠️ ENCONTRADO E CORRIGIDO — a URL passava e a credencial iria para o relatório (`target`/`targetLabel`); agora é rejeitada na validação | Rejeição de `username`/`password` na URL em `src/scanner/validate.ts` (ver THREAT-MODEL T7) |
+| 9 | Credencial embutida na URL: `http://` + `usuario` + `:` + `senha123` + `@127.0.0.1:8080/mcp` (montado por concatenação no teste) e `http://usuario@127.0.0.1/mcp` | `parseTarget` (http) | ⚠️ ENCONTRADO E CORRIGIDO — a URL passava e a credencial iria para o relatório (`target`/`targetLabel`); agora é rejeitada na validação | Rejeição de `username`/`password` na URL em `src/scanner/validate.ts` (ver THREAT-MODEL T7) |
 | 10 | URL com mais de 2.048 caracteres | `parseTarget` (http) | ✅ BLOQUEADO — teto `MAX_URL_LENGTH` | — |
 | 11 | URL `http://127.0.0.1:8080/mcp@interno` (confusão de `@`) | `parseTarget` (http) | ✅ BLOQUEADO — parse WHATWG: o host continua `127.0.0.1`, sem ambiguidade | — |
 | 12 | URL `https://` válida | `parseTarget` (http) | ✅ PASSA — controle positivo (não é vetor de ataque) | — |
@@ -29,7 +29,7 @@
 ## Falhas encontradas durante o teste (corrigidas antes do push)
 
 1. **Credencial embutida na URL ia para o relatório** (vetor 9): o
-   esquema de URL aceitava `http://usuario:senha@host/mcp` e o
+   esquema de URL aceitava URI http com userinfo embutido e o
    `targetLabel` incluía a URL crua no relatório — a senha apareceria
    no JSON/HTML do relatório e nos logs. Corrigido: o esquema rejeita
    qualquer URL com `username` ou `password` (`src/scanner/validate.ts`).

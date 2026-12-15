@@ -33,3 +33,5 @@ Thumbs.db
 # Relatórios locais de varredura
 *.scan.json
 relatorio-*.html
+# SBOM é artefato do CI (sbom.cdx.json), não versionado
+sbom.json

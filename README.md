@@ -12,7 +12,7 @@ mcp-guard responde, em segundos e antes da conexão: **o que este
 servidor pode fazer comigo?**
 
 ```bash
-npx mcp-guard scan http://localhost:3000/mcp
+npx mcp-guard scan --url http://localhost:3000/mcp
 ```
 
 ## A dor (validada)

@@ -23,6 +23,7 @@
 //   no servidor mesmo sem a resposta ser legível cross-origin.
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
@@ -69,6 +70,24 @@ export interface ServeOptions {
   host: string;
   /** O operador expôs o painel na rede de propósito (ver CLI). */
   allowRemote?: boolean;
+  /** Token exigido em /api/scan quando allowRemote (gerado se ausente). */
+  token?: string;
+}
+
+/**
+ * Token do painel exposto (auditoria 15/12/2026): com --allow-remote,
+ * qualquer um na rede executava comando stdio como o operador — a guarda
+ * de Origin não barra cliente não-navegador. /api/scan exige o header
+ * x-mcp-guard-token (comparação em tempo constante) nesse modo.
+ */
+export function panelTokenAllowed(
+  req: Pick<IncomingMessage, "headers">,
+  token: string | undefined,
+): boolean {
+  if (!token) return true; // modo loopback: guarda de Host/Origin basta
+  const sent = req.headers["x-mcp-guard-token"];
+  if (typeof sent !== "string" || sent.length !== token.length) return false;
+  return timingSafeEqual(Buffer.from(sent), Buffer.from(token));
 }
 
 const lastScanByIp = new Map<string, number>();
@@ -164,9 +183,10 @@ function demoTarget(demo: "vulnerable" | "safe"): { kind: "stdio"; command: stri
 }
 
 /** Cria o servidor do painel (sem escutar) — usado nos testes. */
-export function createPanelServer(options: { allowRemote?: boolean } = {}): Server {
+export function createPanelServer(options: { allowRemote?: boolean; token?: string } = {}): Server {
   const root = publicDir();
   const allowRemote = options.allowRemote ?? false;
+  const panelToken = allowRemote ? options.token : undefined;
 
   return createServer((req, res) => {
     const startedAt = Date.now();
@@ -191,6 +211,16 @@ export function createPanelServer(options: { allowRemote?: boolean } = {}): Serv
       // rate limit ou execução — um POST cross-origin nem chega ao scan).
       if (path.startsWith("/api/") && !apiRequestAllowed(req, allowRemote)) {
         sendError(res, 403, "Origem não permitida.");
+        return;
+      }
+      // Painel exposto (--allow-remote): /api/scan executa comando como o
+      // operador — exige o token impresso na subida (auditoria 15/12/2026).
+      if (
+        req.method === "POST" &&
+        path === "/api/scan" &&
+        !panelTokenAllowed(req, panelToken)
+      ) {
+        sendError(res, 403, "Token do painel ausente ou inválido.");
         return;
       }
 
@@ -306,7 +336,15 @@ export function createPanelServer(options: { allowRemote?: boolean } = {}): Serv
 
 export async function servePanel(options: ServeOptions): Promise<void> {
   const { port, host, allowRemote } = options;
-  const server = createPanelServer({ allowRemote: allowRemote ?? false });
+  const token = allowRemote ? (options.token ?? randomBytes(24).toString("hex")) : undefined;
+  const server = createPanelServer({ allowRemote: allowRemote ?? false, token });
+  if (token) {
+    process.stderr.write(
+      `AVISO: painel exposto na rede (--allow-remote). Sem o token, ` +
+        `ninguém executa scan; com ele, qualquer um na rede executa ` +
+        `comando como você. Token desta subida: ${token}\n`,
+    );
+  }
 
   await new Promise<void>((resolve) => {
     server.listen(port, host, () => {

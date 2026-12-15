@@ -163,7 +163,7 @@ export async function main(argv: string[]): Promise<void> {
     if (host !== "127.0.0.1" && host !== "::1" && host !== "localhost" && !allowRemote) {
       fail(
         "Por segurança, o painel só escuta em loopback (127.0.0.1). " +
-          "Para expor na rede, passe --allow-remote e entenda o risco.",
+          "Para expor na rede, passe --allow-remote: token obrigatorio em /api/scan; quem tiver o token executa comando como voce.",
       );
     }
     await servePanel({ port, host, allowRemote });

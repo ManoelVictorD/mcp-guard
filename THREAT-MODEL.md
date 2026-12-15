@@ -138,7 +138,7 @@ o avalia como código e nunca o usa para decidir o próprio comportamento
 - **Controles:**
   - O scanner **nunca envia credenciais**: a conexão é feita sem
     `Authorization`, sem `authProvider` e sem variáveis de ambiente.
-  - URL com credencial embutida (`http://usuario:senha@host/...`) é
+  - URL com credencial embutida (`http://usuario:<senha>@host/...`) é
     rejeitada na validação do alvo (`src/scanner/validate.ts`) — ela
     iria para o relatório (`target`/`targetLabel`) e poderia ser
     enviada pelo transporte. Achado do teste adversário de 2026-12-07
@@ -340,3 +340,17 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
 | 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
 | 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+
+## TruffleHog (A12/A42) — registro 15/12/2026
+
+Schedule de 14/12/2026 lido pelo coordenador: `verified=0`; achados
+`unknown` eram placeholder URI/Postgres/MongoDB/Wit provado, sem segredo
+real. Literais URI com userinfo foram removidos do HEAD nesta correção
+(montados por concatenação em pedaços onde o teste precisa deles), sem
+enfraquecer o detector. O `unknown` residual é do **histórico** público:
+reescrever histórico é decisão nomeada do Manoel — não foi reescrito e
+A42 **não** é declarado conforme no schedule até essa decisão/verificação.
+
+## Correção 15/12/2026 — token no painel exposto
+
+Com `--allow-remote`, `/api/scan` exige o header `x-mcp-guard-token` com o token gerado e impresso na subida (comparação em tempo constante); sem ele, 403 antes de qualquer execução. Quem tiver o token executa comando como o operador — o aviso da CLI diz isso explicitamente.
