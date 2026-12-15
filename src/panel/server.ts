@@ -337,7 +337,11 @@ export function createPanelServer(options: { allowRemote?: boolean; token?: stri
 export async function servePanel(options: ServeOptions): Promise<void> {
   const { port, host, allowRemote } = options;
   const token = allowRemote ? (options.token ?? randomBytes(24).toString("hex")) : undefined;
-  const server = createPanelServer({ allowRemote: allowRemote ?? false, token });
+  // exactOptionalPropertyTypes: token ausente não pode ir como undefined.
+  const server = createPanelServer({
+    allowRemote: allowRemote ?? false,
+    ...(token ? { token } : {}),
+  });
   if (token) {
     process.stderr.write(
       `AVISO: painel exposto na rede (--allow-remote). Sem o token, ` +
