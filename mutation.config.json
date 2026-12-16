@@ -1,0 +1,41 @@
+{
+  "score_break": 100,
+  "mutantes": [
+    {
+      "nome": "grade-a-90",
+      "arquivo": "src/scanner/score.ts",
+      "de": "if (score >= 90) return \"A\";",
+      "para": "if (score > 90) return \"A\";",
+      "comando": [
+        "npx",
+        "vitest",
+        "run",
+        "src/__tests__/elevacao-onda3.test.ts"
+      ]
+    },
+    {
+      "nome": "score-penalidade",
+      "arquivo": "src/scanner/score.ts",
+      "de": "const score = Math.max(0, 100 - penalty);",
+      "para": "const score = Math.max(0, 100 - penalty / 2);",
+      "comando": [
+        "npx",
+        "vitest",
+        "run",
+        "src/__tests__/elevacao-onda3.test.ts"
+      ]
+    },
+    {
+      "nome": "pior-severidade",
+      "arquivo": "src/scanner/score.ts",
+      "de": "SEVERITY_ORDER[f.severity] > SEVERITY_ORDER[worst]",
+      "para": "SEVERITY_ORDER[f.severity] < SEVERITY_ORDER[worst]",
+      "comando": [
+        "npx",
+        "vitest",
+        "run",
+        "src/__tests__/elevacao-onda3.test.ts"
+      ]
+    }
+  ]
+}

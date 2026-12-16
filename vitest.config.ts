@@ -10,6 +10,7 @@ export default defineConfig({
       reporter: ["text", "html"],
       include: ["src/**/*.ts"],
       exclude: ["src/cli.ts", "src/public/**"],
+      thresholds: { lines: 90, statements: 89, functions: 84, branches: 78 },
     },
   },
 });

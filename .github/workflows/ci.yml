@@ -43,8 +43,11 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
-      - name: Testes
-        run: npm test
+      - name: Testes + coverage ratchet
+        run: npx vitest run --coverage
+
+      - name: Mutação dirigida (onda 3)
+        run: node scripts/mutation-check.mjs
 
   gitleaks:
     name: Gitleaks (segredos no histórico)

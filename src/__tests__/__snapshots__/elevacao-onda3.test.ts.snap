@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`elevação onda 3 > snapshot do resumo de risco 1`] = `
+{
+  "counts": {
+    "critical": 1,
+    "high": 0,
+    "info": 0,
+    "low": 1,
+    "medium": 0,
+  },
+  "grade": "C",
+  "level": "Crítico",
+  "promptsCount": 1,
+  "resourcesCount": 1,
+  "score": 73,
+  "toolsCount": 3,
+}
+`;

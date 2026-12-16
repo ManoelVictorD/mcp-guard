@@ -1,5 +1,6 @@
 // Painel do mcp-guard — lógica da interface (sem dependência externa).
-// Todo texto vindo do servidor alvo passa por escapeHtml antes de ir ao DOM.
+// Todo texto vindo do servidor alvo entra via textContent (A88 onda 3):
+// nenhum innerHTML dinâmico — payload do alvo nunca vira HTML.
 
 "use strict";
 
@@ -16,6 +17,13 @@ const DONUT_LEN = 301.6;
 
 let currentReport = null;
 let currentFilter = "all";
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -167,31 +175,55 @@ function renderReport(report) {
     el.style.strokeDashoffset = String(-offset);
     offset += len;
   }
-  $("res-legend").innerHTML = ["critical", "high", "medium", "low", "info"]
-    .map(
-      (k) =>
-        `<li><span><i class="sev-${k}"></i>${SEV[k].label}</span><b>${s.counts[k]}</b></li>`,
-    )
-    .join("");
+  $("res-legend").replaceChildren(
+    ...["critical", "high", "medium", "low", "info"].map((k) => {
+      const li = el("li");
+      const span = el("span");
+      span.append(el("i", `sev-${k}`), document.createTextNode(SEV[k].label));
+      li.append(span, el("b", "", String(s.counts[k])));
+      return li;
+    }),
+  );
 
   $("res-findings-count").textContent = `(${report.findings.length})`;
   $("res-tools-count").textContent = `(${report.tools.length})`;
   renderFindings();
 
-  $("tools-body").innerHTML =
-    report.tools
-      .map((t) => {
-        const worst = t.worstSeverity
-          ? `<span class="sev-dot sev-${t.worstSeverity}"></span>${SEV[t.worstSeverity].label}`
-          : "—";
-        return `<tr><td><code>${escapeHtml(t.name)}</code></td><td>${escapeHtml(t.description || "—")}</td><td>${t.capabilities.map((c) => `<span class="cap">${escapeHtml(c)}</span>`).join("") || "—"}</td><td>${worst} · ${t.findingsCount}</td></tr>`;
-      })
-      .join("") || '<tr><td colspan="4">Nenhuma tool anunciada.</td></tr>';
+  const toolsBody = $("tools-body");
+  if (report.tools.length === 0) {
+    const tr = el("tr");
+    const td = el("td", "", "Nenhuma tool anunciada.");
+    td.colSpan = 4;
+    tr.append(td);
+    toolsBody.replaceChildren(tr);
+  } else {
+    toolsBody.replaceChildren(
+      ...report.tools.map((tool) => {
+        const tr = el("tr");
+        const nome = el("td");
+        nome.append(el("code", "", tool.name));
+        const caps = el("td");
+        if (tool.capabilities.length === 0) caps.textContent = "—";
+        else caps.append(...tool.capabilities.map((c) => el("span", "cap", c)));
+        const worst = el("td");
+        if (tool.worstSeverity) {
+          worst.append(
+            el("span", `sev-dot sev-${tool.worstSeverity}`),
+            document.createTextNode(`${SEV[tool.worstSeverity].label} · ${tool.findingsCount}`),
+          );
+        } else {
+          worst.textContent = `— · ${tool.findingsCount}`;
+        }
+        tr.append(nome, el("td", "", tool.description || "—"), caps, worst);
+        return tr;
+      }),
+    );
+  }
 
   const warnBox = $("res-warnings");
   if (report.warnings && report.warnings.length > 0) {
     warnBox.classList.remove("hidden");
-    $("res-warnings-list").innerHTML = report.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("");
+    $("res-warnings-list").replaceChildren(...report.warnings.map((w) => el("li", "", w)));
   } else {
     warnBox.classList.add("hidden");
   }
@@ -201,25 +233,41 @@ function renderFindings() {
   const report = currentReport;
   if (!report) return;
   const list = report.findings.filter((f) => currentFilter === "all" || f.severity === currentFilter);
+  const box = $("findings-list");
   if (list.length === 0) {
-    $("findings-list").innerHTML =
-      '<p class="empty">Nenhum achado nesta severidade. O servidor passou em todas as verificações desta varredura.</p>';
+    box.replaceChildren(
+      el(
+        "p",
+        "empty",
+        "Nenhum achado nesta severidade. O servidor passou em todas as verificações desta varredura.",
+      ),
+    );
     return;
   }
-  $("findings-list").innerHTML = list
-    .map((f) => {
+  box.replaceChildren(
+    ...list.map((f) => {
       const sev = SEV[f.severity];
-      return `<article class="finding sev-${f.severity}">
-        <header><span class="badge sev-${f.severity}">${sev.label}</span>
-        <strong>${escapeHtml(f.id)} — ${escapeHtml(f.title)}</strong></header>
-        ${f.subject ? `<p class="subject">Alvo: <code>${escapeHtml(f.subject)}</code></p>` : ""}
-        <p>${escapeHtml(f.detail)}</p>
-        <p><strong>Recomendação:</strong> ${escapeHtml(f.recommendation)}</p>
-        ${f.evidence ? `<p class="evidence">Evidência: “${escapeHtml(f.evidence)}”</p>` : ""}
-        ${f.owasp ? `<p class="owasp">${escapeHtml(f.owasp)}</p>` : ""}
-      </article>`;
-    })
-    .join("");
+      const article = el("article", `finding sev-${f.severity}`);
+      const header = el("header");
+      header.append(
+        el("span", `badge sev-${f.severity}`, sev.label),
+        el("strong", "", `${f.id} — ${f.title}`),
+      );
+      article.append(header);
+      if (f.subject) {
+        const alvo = el("p", "subject", "Alvo: ");
+        alvo.append(el("code", "", f.subject));
+        article.append(alvo);
+      }
+      article.append(el("p", "", f.detail));
+      const rec = el("p");
+      rec.append(el("strong", "", "Recomendação:"), document.createTextNode(` ${f.recommendation}`));
+      article.append(rec);
+      if (f.evidence) article.append(el("p", "evidence", `Evidência: “${f.evidence}”`));
+      if (f.owasp) article.append(el("p", "owasp", f.owasp));
+      return article;
+    }),
+  );
 }
 
 $("filters").addEventListener("click", (event) => {
