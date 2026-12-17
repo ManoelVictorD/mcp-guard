@@ -6,7 +6,7 @@
   --roxo: #581c87;
   --roxo-escuro: #3b0764;
   --roxo-claro: #7c3aed;
-  --laranja: #ea580c;
+  --laranja: #c2410c; /* AUD-04: #ea580c sobre branco = 3,55:1; #c2410c = 5,18:1 */
   --laranja-claro: #fdba74;
   --fundo: #f8fafc;
   --superficie: #ffffff;
@@ -14,7 +14,7 @@
   --muted: #64748b;
   --borda: #e2e8f0;
   --critico: #dc2626;
-  --alto: #ea580c;
+  --alto: #c2410c;
   --medio: #d97706;
   --baixo: #6d28d9;
   --info: #475569;
