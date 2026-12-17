@@ -35,6 +35,13 @@ export default tseslint.config(
     },
   },
   {
+    // QA visual roda em Node e avalia funções no navegador (page.evaluate).
+    files: ["scripts/qa-visual.mjs"],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
+  {
     files: ["src/**/*.ts", "examples/**/*.ts", "scripts/**/*.ts"],
     rules: {
       "@typescript-eslint/no-unused-vars": "error",

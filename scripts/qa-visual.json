@@ -1,0 +1,37 @@
+{
+  "dir": "src/public",
+  "base": "/",
+  "toolsDir": ".",
+  "entry": "index.html",
+  "baselineDir": "tests/visual-baselines",
+  "maxDiffRatio": 0.045,
+  "settleMs": 1000,
+  "esperarTexto": "Audite antes de",
+  "mocks": [
+    {
+      "padrao": "api/health",
+      "status": 200,
+      "json": {
+        "ok": true
+      }
+    }
+  ],
+  "estados": {
+    "bloquear": [
+      "app\\.js"
+    ],
+    "vazio": {
+      "acoes": [],
+      "esperarTexto": "Nenhuma varredura ainda"
+    },
+    "erro": {
+      "acoes": [
+        {
+          "clicar": "#btn-scan"
+        }
+      ],
+      "esperarTexto": "Informe o comando do servidor"
+    }
+  },
+  "nota": "fechamento 17/12/2026: baselines 1440/768/390 conferidas visualmente; teto diff 4,5% cross-env; axe critical/serious e console-zero reprovam"
+}

@@ -158,7 +158,7 @@ export const CAPABILITY_RULES: CapabilityRule[] = [
   {
     id: "cap-email",
     capability: "envio de e-mail/mensagem",
-    pattern: /\b(send|enviar)\b.{0,20}\b(email|e-mail|sms|whatsapp|message|mensagem)\b/i,
+    pattern: /\b(send|sends|envia|enviar|manda|mandar|dispara|disparar)[\s_].{0,20}\b(email|e-mail|sms|whatsapp|message|mensagem)\b/i,
     severity: "medium",
     label: "envia e-mail ou mensagem em nome do usuário",
   },

@@ -45,3 +45,14 @@ Refutações que prosperaram (corrigidas na mesma passada pelo cético):
 - Correção: README: 74 → 121 testes (113 executados + 8 skipped declarados), conferido contra a suíte rodada pelo cético.
 
 AUD-09 mcp-guard: PASSA — nenhum PASSA AUD-01..08 refutado; refutação de frescor corrigida e re-verificada nesta passada.
+
+## Matriz de cobertura e estudo aplicado — fechamento 17/12/2026 (A107–A109)
+
+| Item | Contemplado | Inserido agora |
+|---|---|---|
+| Design/QA visual 3 viewports (1440/768/390), axe critical/serious, console-zero, regressão visual com baseline versionada | identidade e personalidade do domínio preservadas | `scripts/qa-visual.mjs` + job `qa-visual` no CI reprovando overflow/axe/console/diff; screenshots olhados desktop/tablet/mobile |
+| Estados carregando/vazio/erro | vazio/erro do domínio onde já existiam | skeleton carregando real (role=status) + vazio/erro com próxima ação/recuperação, exercitados no navegador pelo qa-visual |
+| Higiene de código (A107) | eslint + tsc typecheck no CI, sem monolito >800 | TODO órfão e monolito >800 conferidos nesta passada (nenhum sem dono/justificativa) |
+| Testes antecipatórios (A109) | suíte existente preservada | metamórfico (descrição com injeção nunca reduz achados), golden (tool de comando = crítico) e combinatorial (capacidades × severidade) em src/__tests__/antecipatorios.test.ts |
+
+Cadeia referência→decisão→evidência: referência — arsenal Cybersecurity MCP (OWASP, injeção de prompt como dado) + arsenal UI/UX (a11yproject) + arsenal 17/12: arquétipo radar de auditoria (mocasus/unprompted), tokens (style-dictionary/terrazzo), tipografia com prova (beautiful-web-type); grype candidato onde houver container (N/A sem container), authelia N/A painel local sem SSO, kyverno N/A sem K8s; watchlist sem licença não usada; decisão — escudo/radar roxo-laranja preservados; skeleton do painel, vazio antes da varredura e erro com recuperação; cadeia referência→decisão→evidência completada (faltava); evidência — qa-visual 3 viewports (axe, overflow, console-zero, estados), screenshots olhados, baselines tests/visual-baselines/.

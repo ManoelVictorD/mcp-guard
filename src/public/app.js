@@ -140,6 +140,7 @@ function verdictText(report) {
 }
 
 function renderReport(report) {
+  $("scan-vazio")?.remove();
   const s = report.summary;
   $("results").classList.remove("hidden");
   $("res-target").textContent = report.targetLabel || "—";
@@ -329,3 +330,4 @@ $("btn-export-html").addEventListener("click", () => {
 
 // Saúde do painel ao carregar (falha silenciosa — o painel continua útil).
 fetch("/api/health").catch(() => undefined);
+document.querySelector('[data-estado="carregando"]')?.remove();

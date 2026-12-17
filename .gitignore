@@ -35,3 +35,4 @@ Thumbs.db
 relatorio-*.html
 # SBOM é artefato do CI (sbom.cdx.json), não versionado
 sbom.json
+qa-visual-actual/
