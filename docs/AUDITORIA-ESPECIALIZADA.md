@@ -26,4 +26,22 @@ Arquétipo: escudo de auditoria — roxo guarda, hero "Audite antes de conectar"
 | AUD-06 | PASSA | suíte rodada: 113/113 testes (8 skipped declarados) — análise, padrões, adversário e painel; scanner só lê metadados, nenhuma tool executada no alvo |
 | AUD-07 | PASSA | ponta a ponta painel→/api/scan→relatório coberto nos testes do painel; fluxo de erro (alvo inválido, método errado 405) testado |
 | AUD-08 | PASSA | referências aplicadas: OWASP LLM/ASI nas recomendações de correção, SDK oficial MCP para a comunicação, estatísticas de risco citadas no hero com fonte no README |
-| AUD-09 | NÃO PASSA — aguardando cético independente | segunda verificação por agente diferente do construtor ainda não executada nesta passada; quem corrigiu não se autoaprova |
+| AUD-09 | PASSA | cético independente tentou refutar cada PASSA AUD-01..08 com captura, axe, grep e suíte próprios — detalhe na seção AUD-09 abaixo |
+
+## AUD-09 — cético independente (segunda verificação)
+
+Independência: quem assina esta seção não construiu, não auditou (AUD-01..08) nem corrigiu este repositório nesta passada. Método: tarball do HEAD remoto baixado para diretório próprio, fonte viva conferida ANTES de ler os vereditos — captura própria desktop/tablet/mobile com console/overflow e screenshots olhados, axe próprio, grep de innerHTML e suíte rodada — e só depois confronto com cada veredito AUD-01..08. Folhas de contato desktop+mobile da passada olhadas pelo cético procurando gêmeo/arquétipo repetido não apontado: nenhum gêmeo entre os 7 nem contra o restante da folha.
+
+Tentativas de refutação:
+- AUD-01 escudo-console roxo/laranja × lgpd-mcp/reforma-mcp: hero, KPIs e console de varredura próprios — sem gêmeo.
+- AUD-02/05 captura própria 3 viewports: overflowX=0, zero sobreposição/corte; console com 404 só de /api/health no serve estático — rota existe e é testada. KPIs íntegros.
+- AUD-04 axe próprio: 0 violações em qualquer impacto.
+- AUD-05 innerHTML: grep próprio, nenhum dinâmico (só comentário declarando a regra).
+- AUD-06/07 suíte rodada pelo cético: 113 verdes + 8 skipped declarados — bate com o declarado.
+- Frescor do README: contagem declarada 74 testes contra 121 reais (113 + 8 skipped) — defasada.
+
+Refutações que prosperaram (corrigidas na mesma passada pelo cético):
+- Frescor (melhoria): README declarava 74 testes; suíte real tem 121 (113 executados + 8 skipped declarados).
+- Correção: README: 74 → 121 testes (113 executados + 8 skipped declarados), conferido contra a suíte rodada pelo cético.
+
+AUD-09 mcp-guard: PASSA — nenhum PASSA AUD-01..08 refutado; refutação de frescor corrigida e re-verificada nesta passada.

@@ -139,7 +139,7 @@ vulnerabilidades em [`SECURITY.md`](SECURITY.md).
 npm install
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint src examples scripts
-npm test            # vitest run — 74 testes
+npm test            # vitest run — 121 testes (113 executados + 8 skipped declarados)
 npm run build       # tsc + cópia dos arquivos do painel
 ```
 
