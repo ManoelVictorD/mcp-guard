@@ -1,5 +1,10 @@
 # Changelog
 
+## [Não publicado]
+
+### Adicionado
+- Elevações ESP-01–21 aplicadas (especialistas 2026-12-18): documentação de produto/arquitetura/privacidade/SLO/rollback, release fechada com SBOM e atestação, acessibilidade de teclado, lint/format reais e dependências vigiadas.
+
 Todas as mudanças relevantes deste projeto são documentadas aqui, em
 português (pt-BR). O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
 e o versionamento segue o [Versionamento Semântico](https://semver.org/lang/pt-BR/).
