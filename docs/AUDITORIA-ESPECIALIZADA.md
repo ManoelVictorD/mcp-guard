@@ -93,3 +93,21 @@ visual, de API ou de dados foi alterada nesta correção.
 | AUD-07 | PASSA | ponta a ponta dos gates provada: árvore limpa aprova, espaço final, falta de quebra e padrão proibido reprovam com saída 1 |
 | AUD-08 | PASSA | recomendação oficial do CodeQL para CWE-367 aplicada literalmente: descritor em vez de nome de arquivo entre checagem e uso |
 | AUD-09 | PASSA | re-verificação cética nesta passada: grep sem `statSync`/`existsSync`/leitura por caminho nos dois scripts, regressão nomeada pelo alerta #10 e suíte completa rodada após a correção |
+
+## Correção CLS do estado de carregamento, 2026-12-19 (auditoria quíntupla, frente D)
+
+HEAD base auditado (remoto, antes deste commit): `061eddaa0740f799600652b2c65325733b978d68`.
+Erro confirmado na especializada de 19/12 às 05:30 e re-medido nesta
+passada servindo `src/public` localmente sem interceptação: CLS mobile
+0,244 e desktop 0,112, com o hero subindo 244px quando o `app.js`
+removia o skeleton de boot, que ficava em fluxo antes do hero com
+altura mínima de 180px e margens. Correção na causa: o estado de
+carregamento virou overlay fixo fora do fluxo (topo, centralizado, com
+superfície, borda e sombra da identidade do painel), removido do mesmo
+jeito pelo script. Regressão nomeada pelo erro em
+`src/__tests__/regressao-cls-carregando-2026-12-19.test.ts`. Re-medição
+local após a correção: CLS 0,000 em 1440, 768 e 390. O 404 de
+`/api/health` na medição estática é artefato de servir sem a API do
+painel, já registrado na especializada. Suíte completa local verde com
+a regressão nova; CI do HEAD final conferido na API e reportado ao
+coordenador da auditoria quíntupla.
