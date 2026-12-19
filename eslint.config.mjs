@@ -35,6 +35,13 @@ export default tseslint.config(
     },
   },
   {
+    // Scripts de QA/gate rodam em Node (console, process).
+    files: ["scripts/**/*.mjs"],
+    languageOptions: {
+      globals: globals.node,
+    },
+  },
+  {
     // QA visual roda em Node e avalia funções no navegador (page.evaluate).
     files: ["scripts/qa-visual.mjs"],
     languageOptions: {
