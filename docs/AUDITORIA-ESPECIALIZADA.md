@@ -56,3 +56,40 @@ AUD-09 mcp-guard: PASSA — nenhum PASSA AUD-01..08 refutado; refutação de fre
 | Testes antecipatórios (A109) | suíte existente preservada | metamórfico (descrição com injeção nunca reduz achados), golden (tool de comando = crítico) e combinatorial (capacidades × severidade) em src/__tests__/antecipatorios.test.ts |
 
 Cadeia referência→decisão→evidência: referência — arsenal Cybersecurity MCP (OWASP, injeção de prompt como dado) + arsenal UI/UX (a11yproject) + arsenal 17/12: arquétipo radar de auditoria (mocasus/unprompted), tokens (style-dictionary/terrazzo), tipografia com prova (beautiful-web-type); grype candidato onde houver container (N/A sem container), authelia N/A painel local sem SSO, kyverno N/A sem K8s; watchlist sem licença não usada; decisão — escudo/radar roxo-laranja preservados; skeleton do painel, vazio antes da varredura e erro com recuperação; cadeia referência→decisão→evidência completada (faltava); evidência — qa-visual 3 viewports (axe, overflow, console-zero, estados), screenshots olhados, baselines tests/visual-baselines/.
+
+## Correção CodeQL js/file-system-race — 2026-12-19 (auditoria recorrente 04:40)
+
+HEAD base auditado (remoto, antes deste commit): `52d676de1a7abfa0c8a64dc17f28e31c09fed81b`.
+Alerta CodeQL #10 (`js/file-system-race`, CWE-367, aberto nesse HEAD):
+`scripts/format-check.mjs` checava `statSync(p).isDirectory()` na linha 8 e
+depois lia `readFileSync(p, 'utf8')` pelo caminho na linha 10, janela TOCTOU
+entre checar e usar. Correção no código, sem dispensa de alerta e sem
+enfraquecer detector, gate ou orçamento: cada entrada é aberta uma única vez
+com `openSync(p, 'r')`, o tipo vem de `fstatSync(fd)`, a leitura é
+`readFileSync(fd, 'utf8')` no mesmo descritor e o descritor fecha em
+`finally { closeSync(fd); }`, inclusive antes de recursar em diretório.
+Link simbólico continua seguido pelo descritor aberto, como antes. A mesma
+classe foi corrigida na mesma passada em `scripts/lint-real.mjs`, que tinha o
+mesmo padrão checar-pelo-caminho e ler-pelo-caminho.
+
+Regressão real em `src/__tests__/format-check-race.test.ts` (4 testes): executa os dois scripts de
+verdade em árvore temporária, aprova árvore limpa aninhada com link
+simbólico, reprova espaço no fim de linha, arquivo sem quebra final e padrão
+proibido no lint, e trava o retorno de `statSync`/`existsSync`/leitura por
+caminho nos dois scripts. Evidência local desta passada: suíte completa
+136/136 testes, `format ok: 53 arquivos`, `lint ok: 9 arquivos`,
+typecheck e lint do repositório limpos. O estado do alerta após o push é
+conferido na API do GitHub e reportado ao coordenador; nenhuma superfície
+visual, de API ou de dados foi alterada nesta correção.
+
+| Auditor | Veredito | Evidência desta passada |
+|---|---|---|
+| AUD-01 | PASSA | diff restrito a scripts, teste e docs; identidade e layout intocados, veredito anterior mantido sem regressão visual possível |
+| AUD-02 | PASSA | nenhuma tela ou texto público alterado; scripts seguem imprimindo o mesmo resultado e código de saída, provado pela regressão executando os scripts |
+| AUD-03 | PASSA | fluxo de uso dos gates inalterado (`format-check` e `lint-real` com mesma interface e mensagens), exercido em árvore temporária limpa e suja |
+| AUD-04 | PASSA | acessibilidade e performance sem superfície alterada; leitura por descritor não adiciona dependência nem custo por arquivo além da abertura já necessária |
+| AUD-05 | PASSA | console e front-end intocados; nenhum `innerHTML` novo; scripts sem saída nova além das mensagens já existentes |
+| AUD-06 | PASSA | segurança do caminho corrigido: abertura única, decisão e leitura no descritor, fechamento em `finally`; suíte 136/136 verde |
+| AUD-07 | PASSA | ponta a ponta dos gates provada: árvore limpa aprova, espaço final, falta de quebra e padrão proibido reprovam com saída 1 |
+| AUD-08 | PASSA | recomendação oficial do CodeQL para CWE-367 aplicada literalmente: descritor em vez de nome de arquivo entre checagem e uso |
+| AUD-09 | PASSA | re-verificação cética nesta passada: grep sem `statSync`/`existsSync`/leitura por caminho nos dois scripts, regressão nomeada pelo alerta #10 e suíte completa rodada após a correção |

@@ -31,3 +31,31 @@ Divergência resolve-se por evidência/critério da disciplina, nunca média.
 | ESP-19 Release/supply chain | PASSA | método supply chain (pinning exato, lockfile, SBOM/Scorecard), critério deps novas justificadas e fixadas → CI |
 | ESP-20 Observabilidade/incidente | PASSA | método SRE observabilidade (uptime, console-zero, runbook), critério workflows ativos → repo |
 | ESP-21 Dados/ML/IA | PASSA | método IA segura (descrição de tool é dado, injeção detectada) → padrões de injeção → testes adversário/patterns |
+
+## Correção CodeQL js/file-system-race — 2026-12-19 (auditoria recorrente 04:40)
+
+HEAD base auditado (remoto, antes deste commit): `52d676de1a7abfa0c8a64dc17f28e31c09fed81b`.
+Alerta CodeQL #10 (`js/file-system-race`, CWE-367) em
+`scripts/format-check.mjs`: checagem `statSync(p)` seguida de leitura
+`readFileSync(p)` pelo caminho. Correção aplicada também a
+`scripts/lint-real.mjs`, mesma classe: abertura única com `openSync(p, 'r')`,
+tipo por `fstatSync(fd)`, leitura `readFileSync(fd, 'utf8')` e fechamento em
+`finally`. Especialistas envolvidos: ESP-11/ESP-12 (a janela TOCTOU some
+porque checagem e leitura passam a ser o mesmo descritor aberto), ESP-14
+(regressão real em `src/__tests__/format-check-race.test.ts`, 4 testes executando os scripts em árvore
+temporária limpa, suja e com link simbólico) e ESP-17 (padrão antigo travado
+fora por teste, sem dispensa de alerta e sem enfraquecer gate). Evidência:
+suíte completa 136/136 testes, `format ok: 53 arquivos`,
+`lint ok: 9 arquivos`, typecheck e lint limpos.
+
+| Auditor | Veredito | Evidência desta passada |
+|---|---|---|
+| AUD-01 | PASSA | diff restrito a scripts, teste e docs; identidade visual intocada |
+| AUD-02 | PASSA | nenhuma tela alterada; saída e código de saída dos gates preservados e provados pela regressão |
+| AUD-03 | PASSA | interface dos gates inalterada, exercida em árvore temporária limpa e suja |
+| AUD-04 | PASSA | sem superfície de acessibilidade ou performance alterada; nenhuma dependência nova |
+| AUD-05 | PASSA | front-end e console intocados; nenhum padrão proibido novo |
+| AUD-06 | PASSA | TOCTOU eliminado por descritor único com fechamento em `finally`; suíte 136/136 verde |
+| AUD-07 | PASSA | gates ponta a ponta: limpo aprova, sujo reprova com saída 1 nos três defeitos exercidos |
+| AUD-08 | PASSA | recomendação oficial CodeQL/CWE-367 aplicada: descritor em vez de caminho entre checagem e uso |
+| AUD-09 | PASSA | grep cético sem checagem por caminho nos dois scripts e suíte completa rodada após a correção |
