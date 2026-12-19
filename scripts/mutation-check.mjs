@@ -1,4 +1,3 @@
-/* global process, console */
 // mutation-check.mjs — mutação dirigida (elevação onda 3, 16/12/2026).
 // Lê mutation.config.json: mutantes reais em código de produção (troca de
 // operador/constante/comparação). Cada mutante é aplicado, o comando de
