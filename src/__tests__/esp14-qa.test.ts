@@ -82,7 +82,9 @@ describe("ESP-14 migracao/dados", () => {
         }
       } else {
         const linhas = bruto.trim().split("\n");
-        const colunas = linhas[0].split(/[;,]/).length;
+        const primeiraLinha = linhas[0];
+        if (primeiraLinha === undefined) throw new Error("arquivo de dados vazio");
+        const colunas = primeiraLinha.split(/[;,]/).length;
         for (const linha of linhas.slice(1, 50)) {
           expect(linha.split(/[;,]/).length).toBe(colunas);
         }
@@ -94,7 +96,7 @@ describe("ESP-14 migracao/dados", () => {
     for (const chave of CFG.storageKeys) loja.set(chave, "{corrompido");
     for (const chave of CFG.storageKeys) {
       const valor = (() => {
-        try { return JSON.parse(loja.get(chave) ?? "null"); }
+        try { return JSON.parse(loja.get(chave) ?? "null") as unknown; }
         catch { return null; }
       })();
       expect(valor).toBeNull();
