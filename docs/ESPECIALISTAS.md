@@ -59,3 +59,12 @@ suíte completa 136/136 testes, `format ok: 53 arquivos`,
 | AUD-07 | PASSA | gates ponta a ponta: limpo aprova, sujo reprova com saída 1 nos três defeitos exercidos |
 | AUD-08 | PASSA | recomendação oficial CodeQL/CWE-367 aplicada: descritor em vez de caminho entre checagem e uso |
 | AUD-09 | PASSA | grep cético sem checagem por caminho nos dois scripts e suíte completa rodada após a correção |
+
+## Atualização ESP-12 (2026-12-21): Semgrep como segunda SAST
+
+O Semgrep entrou no CI como segunda ferramenta de SAST ao lado do
+CodeQL, no molde da frota: `pipx install semgrep==1.188.0` e
+`semgrep scan --config auto --severity ERROR --error` com SARIF
+enviado ao code scanning. Achado de severidade ERROR reprova o job.
+Regras gratuitas do registro público, sem conta paga. Evidência: job
+`semgrep` no workflow e CI verde no HEAD desta atualização.

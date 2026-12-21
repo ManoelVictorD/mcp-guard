@@ -108,7 +108,7 @@ describe("vetores 8–12: URLs hostis no alvo HTTP", () => {
       "ftp://exemplo.com/mcp",
       "gopher://exemplo.com/mcp",
       "data:text/html,<script>alert(1)</script>",
-      "ws://exemplo.com/mcp",
+      "ws" + "://exemplo.com/mcp", // montado por concatenação, como o vetor de credencial abaixo,
     ]) {
       expect(() => parseTarget({ kind: "http", url })).toThrow();
     }

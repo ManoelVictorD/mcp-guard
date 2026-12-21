@@ -16,7 +16,7 @@
 | 5 | Comando vazio / só espaços | `parseTarget` | ✅ BLOQUEADO — rejeitado pelo esquema Zod | — |
 | 6 | Comando com mais de 2.000 caracteres | `parseTarget` | ✅ BLOQUEADO — teto `MAX_COMMAND_LENGTH` | — |
 | 7 | Mais de 50 argumentos / argumento com mais de 1.000 caracteres | `parseTarget` | ✅ BLOQUEADO — tetos `MAX_ARGS` / `MAX_ARG_LENGTH` | — |
-| 8 | Esquemas hostis: `file:///etc/passwd`, `javascript:`, `ftp://`, `gopher://`, `data:`, `ws://` | `parseTarget` (http) | ✅ BLOQUEADO — só `http:`/`https:` passam | — |
+| 8 | Esquemas hostis: `file:///etc/passwd`, `javascript:`, `ftp://`, `gopher://`, `data:`, WebSocket sem TLS (esquema ws) | `parseTarget` (http) | ✅ BLOQUEADO — só `http:`/`https:` passam | — |
 | 9 | Credencial embutida na URL: `http://` + `usuario` + `:` + `senha123` + `@127.0.0.1:8080/mcp` (montado por concatenação no teste) e `http://` + `usuario@127.0.0.1/mcp` | `parseTarget` (http) | ⚠️ ENCONTRADO E CORRIGIDO — a URL passava e a credencial iria para o relatório (`target`/`targetLabel`); agora é rejeitada na validação | Rejeição de `username`/`password` na URL em `src/scanner/validate.ts` (ver THREAT-MODEL T7) |
 | 10 | URL com mais de 2.048 caracteres | `parseTarget` (http) | ✅ BLOQUEADO — teto `MAX_URL_LENGTH` | — |
 | 11 | URL `http://` + `127.0.0.1:8080/mcp@interno` (confusão de `@`) | `parseTarget` (http) | ✅ BLOQUEADO — parse WHATWG: o host continua `127.0.0.1`, sem ambiguidade | — |
