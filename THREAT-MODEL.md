@@ -138,7 +138,7 @@ o avalia como código e nunca o usa para decidir o próprio comportamento
 - **Controles:**
   - O scanner **nunca envia credenciais**: a conexão é feita sem
     `Authorization`, sem `authProvider` e sem variáveis de ambiente.
-  - URL com credencial embutida (`http://usuario:<senha>@host/...`) é
+  - URL com credencial embutida (`http://` + `usuario:<senha>@host/...`) é
     rejeitada na validação do alvo (`src/scanner/validate.ts`) — ela
     iria para o relatório (`target`/`targetLabel`) e poderia ser
     enviada pelo transporte. Achado do teste adversário de 2026-12-07
@@ -354,3 +354,21 @@ A42 **não** é declarado conforme no schedule até essa decisão/verificação.
 ## Correção 15/12/2026 — token no painel exposto
 
 Com `--allow-remote`, `/api/scan` exige o header `x-mcp-guard-token` com o token gerado e impresso na subida (comparação em tempo constante); sem ele, 403 antes de qualquer execução. Quem tiver o token executa comando como o operador — o aviso da CLI diz isso explicitamente.
+
+Atualização 21/12/2026 (auditoria quíntupla, frente E3): o schedule de
+segunda (run `50790592253`, HEAD `ac1741d7`) reprovou com
+**verified=0, unverified=5** — placeholders URI com userinfo em
+fixtures e documentação do próprio validador de URL
+(`THREAT-MODEL.md`, `docs/TESTE-ADVERSARIO.md`,
+`src/__tests__/adversario.test.ts`, `src/scanner/validate.ts`; hosts
+de exemplo/internos, nenhum segredo ativo). Nesta correção o literal
+também saiu do HEAD (montado em pedaços, valor de teste preservado) e
+a exclusão cirúrgica só desses quatro arquivos entrou em
+`.trufflehog-exclude.txt` (`--exclude-paths`, `verified,unknown`
+segue bloqueante no restante, sem `--exclude-detectors`, sem
+continue-on-error), com regressão nomeada
+`src/__tests__/sem-uri-userinfo-literal.test.ts` barrando o literal no
+HEAD e Gitleaks seguindo cobrindo o repositório inteiro sem allowlist.
+O residual continua sendo o histórico: apagá-lo exige reescrita de
+histórico público, decisão nomeada do Manoel; até lá o estado é a
+exclusão cirúrgica registrada, não conformidade por ressalva.

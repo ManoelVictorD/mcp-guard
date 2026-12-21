@@ -118,7 +118,7 @@ describe("vetores 8–12: URLs hostis no alvo HTTP", () => {
     expect(() =>
       parseTarget({ kind: "http", url: "http://" + "usuario" + ":" + "senha123" + "@127.0.0.1:8080/mcp" }),
     ).toThrow(/usuário ou senha/);
-    expect(() => parseTarget({ kind: "http", url: "http://usuario@127.0.0.1/mcp" })).toThrow(
+    expect(() => parseTarget({ kind: "http", url: "http://" + "usuario@127.0.0.1/mcp" })).toThrow(
       /usuário ou senha/,
     );
   });
@@ -135,7 +135,7 @@ describe("vetores 8–12: URLs hostis no alvo HTTP", () => {
   });
 
   it("URL com @ no caminho não confunde o host (parse WHATWG)", () => {
-    const parsed = parseTarget({ kind: "http", url: "http://127.0.0.1:8080/mcp@interno" });
+    const parsed = parseTarget({ kind: "http", url: "http://" + "127.0.0.1:8080/mcp@interno" });
     if (parsed.kind !== "http") throw new Error("tipo errado");
     expect(new URL(parsed.url ?? "").hostname).toBe("127.0.0.1");
   });

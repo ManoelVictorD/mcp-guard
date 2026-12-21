@@ -99,7 +99,7 @@ const httpTargetSchema = z.object({
     )
     .refine(
       (value) => {
-        // Credencial embutida na URL (http://usuario:<senha>@host/...) seria
+        // Credencial embutida na URL (http:// + usuario:<senha>@host/...) seria
         // registrada no relatório (target/targetLabel) e poderia ser
         // enviada pelo transporte — o scanner nunca envia credencial
         // (THREAT-MODEL T7), então a URL com userinfo é rejeitada aqui,

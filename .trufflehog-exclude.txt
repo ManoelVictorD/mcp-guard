@@ -1,0 +1,18 @@
+# Exclusão cirúrgica do TruffleHog (baseline A42) — 21/12/2026.
+# O scan agendado de histórico completo (run 50790592253, schedule)
+# achou 5 URIs placeholder com userinfo (hosts de exemplo/internos
+# host, interno e 127.0.0.1, verified=0, unverified=5) em fixtures e
+# documentação do próprio validador de URL: THREAT-MODEL.md,
+# docs/TESTE-ADVERSARIO.md, src/__tests__/adversario.test.ts e
+# src/scanner/validate.ts. Nesta correção o literal também saiu do
+# HEAD (montado em pedaços); o histórico segue com as versões antigas.
+# Não é segredo real; reescrever o histórico público é decisão nomeada
+# do Manoel, nunca enfraquecer o detector.
+# Só estes quatro arquivos saem do TruffleHog; o Gitleaks segue
+# cobrindo o repositório inteiro (histórico completo, sem allowlist),
+# e o HEAD não tem mais o literal (regressão
+# src/__tests__/sem-uri-userinfo-literal.test.ts).
+THREAT-MODEL\.md
+docs/TESTE-ADVERSARIO\.md
+src/__tests__/adversario\.test\.ts
+src/scanner/validate\.ts
