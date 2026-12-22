@@ -42,6 +42,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && node scripts/copy-public.mjs",
     "lint": "eslint src examples scripts",
+    "design-lint": "node scripts/design-lint.mjs",
     "start": "node dist/src/index.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
