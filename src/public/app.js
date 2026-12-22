@@ -16,6 +16,8 @@ const GAUGE_LEN = 251.3;
 const DONUT_LEN = 301.6;
 
 let currentReport = null;
+// Token do painel só em memória (ESP-08/13): nunca em storage em claro.
+let panelToken = null;
 let currentFilter = "all";
 
 function el(tag, className, text) {
@@ -88,12 +90,12 @@ async function runScan(payload) {
         },
         body: JSON.stringify(payload),
       });
-    let res = await doFetch(sessionStorage.getItem("mcp-guard-token"));
+    let res = await doFetch(panelToken);
     if (res.status === 403) {
       // Painel exposto (--allow-remote) exige o token impresso na subida.
       const token = window.prompt("Token do painel (impresso no terminal na subida):");
       if (token) {
-        sessionStorage.setItem("mcp-guard-token", token);
+        panelToken = token;
         res = await doFetch(token);
       }
     }
