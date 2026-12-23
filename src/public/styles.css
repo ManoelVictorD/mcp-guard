@@ -283,3 +283,35 @@ footer p { margin: 4px 0; }
 .estado-carregando-barra{display:block;width:min(420px,80%);height:14px;border-radius:7px;background:currentColor;opacity:.18}
 @keyframes estado-girar{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.estado-carregando-spinner{animation:none}}
+
+/* ESP-16 (2026-12-23): modo de cores forcadas do sistema. Estado,
+   foco e selecao nunca dependem so de cor de fundo ou sombra:
+   borda, contorno e estilo de linha em cores do sistema. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  a { color: LinkText; }
+  button, input, select, textarea {
+    border: 1px solid ButtonText; color: ButtonText; background: Canvas;
+  }
+  button:disabled, input:disabled, select:disabled {
+    color: GrayText; border-color: GrayText;
+  }
+  .tab.active,
+  .chip.active,
+  .badge.sev-critical,
+  .badge.sev-high,
+  .badge.sev-medium,
+  #scan-status,
+  .scan-card {
+    border: 1px solid CanvasText; color: CanvasText; background: Canvas;
+    forced-color-adjust: auto;
+  }
+  .tab.active { outline: 2px solid Highlight; color: Highlight; }
+  .chip.active { outline: 2px solid Highlight; }
+  .badge.sev-critical { outline: 2px solid Highlight; border-style: dashed; }
+  .badge.sev-medium { border-style: dotted; }
+  [aria-current], [aria-selected="true"], [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+  svg, canvas { forced-color-adjust: auto; }
+}

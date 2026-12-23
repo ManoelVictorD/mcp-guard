@@ -68,3 +68,5 @@ CodeQL, no molde da frota: `pipx install semgrep==1.188.0` e
 enviado ao code scanning. Achado de severidade ERROR reprova o job.
 Regras gratuitas do registro público, sem conta paga. Evidência: job
 `semgrep` no workflow e CI verde no HEAD desta atualização.
+
+Operacao: procedimento em [RUNBOOK.md](RUNBOOK.md) (ESP-20, 2026-12-23).
