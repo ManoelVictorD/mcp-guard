@@ -120,12 +120,12 @@ function verdictText(report) {
   if (s.level === "Crítico") {
     return [
       "Não conecte nenhum agente a este servidor.",
-      "Há achado crítico: execução de comando, injeção de prompt ou ausência total de autenticação. Corrija os achados críticos antes de qualquer uso — e, se o servidor não for seu, não use.",
+      "Há achado crítico: execução de comando, injeção de prompt ou ausência total de autenticação. Corrija os achados críticos antes de qualquer uso. E, se o servidor não for seu, não use.",
     ];
   }
   if (s.level === "Alto") {
     return [
-      "Use com cautela — e só depois de corrigir os achados altos.",
+      "Use com cautela, e só depois de corrigir os achados altos.",
       "O servidor tem falhas graves (auth fraca, segredo exposto ou permissão excessiva). Não deixe um agente autônomo usá-lo sem aprovação humana por ação.",
     ];
   }
@@ -137,7 +137,7 @@ function verdictText(report) {
   }
   return [
     "Servidor com boa postura para esta varredura.",
-    "Nenhum achado crítico, alto ou médio. Continue auditando a cada mudança no servidor — uma tool nova muda o risco.",
+    "Nenhum achado crítico, alto ou médio. Continue auditando a cada mudança no servidor, uma tool nova muda o risco.",
   ];
 }
 
@@ -145,7 +145,7 @@ function renderReport(report) {
   $("scan-vazio")?.remove();
   const s = report.summary;
   $("results").classList.remove("hidden");
-  $("res-target").textContent = report.targetLabel || "—";
+  $("res-target").textContent = report.targetLabel || "-";
   $("res-server").textContent = report.server
     ? `${report.server.name} ${report.server.version}`
     : "servidor não identificado";
@@ -206,7 +206,7 @@ function renderReport(report) {
         const nome = el("td");
         nome.append(el("code", "", tool.name));
         const caps = el("td");
-        if (tool.capabilities.length === 0) caps.textContent = "—";
+        if (tool.capabilities.length === 0) caps.textContent = "-";
         else caps.append(...tool.capabilities.map((c) => el("span", "cap", c)));
         const worst = el("td");
         if (tool.worstSeverity) {
@@ -215,9 +215,9 @@ function renderReport(report) {
             document.createTextNode(`${SEV[tool.worstSeverity].label} · ${tool.findingsCount}`),
           );
         } else {
-          worst.textContent = `— · ${tool.findingsCount}`;
+          worst.textContent = `- · ${tool.findingsCount}`;
         }
-        tr.append(nome, el("td", "", tool.description || "—"), caps, worst);
+        tr.append(nome, el("td", "", tool.description || "-"), caps, worst);
         return tr;
       }),
     );
@@ -254,7 +254,7 @@ function renderFindings() {
       const header = el("header");
       header.append(
         el("span", `badge sev-${f.severity}`, sev.label),
-        el("strong", "", `${f.id} — ${f.title}`),
+        el("strong", "", `${f.id}, ${f.title}`),
       );
       article.append(header);
       if (f.subject) {
@@ -326,7 +326,7 @@ $("btn-export-html").addEventListener("click", () => {
         `<tr><td>${escapeHtml(SEV[f.severity].label)}</td><td>${escapeHtml(f.id)}</td><td>${escapeHtml(f.title)}</td><td>${escapeHtml(f.recommendation)}</td></tr>`,
     )
     .join("");
-  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>mcp-guard — relatório</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#1e1b2e}h1{color:#581c87}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e2e8f0;padding:8px;text-align:left}</style></head><body><h1>mcp-guard — relatório de risco</h1><p>Alvo: ${escapeHtml(currentReport.targetLabel)} · Nota ${s.score}/100 (${s.grade}) · Nível ${escapeHtml(s.level)}</p><table><tr><th>Severidade</th><th>ID</th><th>Achado</th><th>Recomendação</th></tr>${rows}</table></body></html>`;
+  const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>mcp-guard: relatório</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 20px;color:#1e1b2e}h1{color:#581c87}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e2e8f0;padding:8px;text-align:left}</style></head><body><h1>mcp-guard: relatório de risco</h1><p>Alvo: ${escapeHtml(currentReport.targetLabel)} · Nota ${s.score}/100 (${s.grade}) · Nível ${escapeHtml(s.level)}</p><table><tr><th>Severidade</th><th>ID</th><th>Achado</th><th>Recomendação</th></tr>${rows}</table></body></html>`;
   download("mcp-guard-relatorio.html", html, "text/html");
 });
 

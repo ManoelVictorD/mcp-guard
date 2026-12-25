@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="mcp-guard — audite um servidor MCP antes de conectar seu agente. Scanner de segurança para o Model Context Protocol.">
-<title>mcp-guard — Audite antes de conectar</title>
+<meta name="description" content="mcp-guard: audite um servidor MCP antes de conectar seu agente. Scanner de segurança para o Model Context Protocol.">
+<title>mcp-guard: Audite antes de conectar</title>
 <link rel="stylesheet" href="/styles.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'">
 <link rel="stylesheet" href="elevacao-a11y.css">
 <meta property="og:title" content="mcp-guard">
-<meta property="og:description" content="Scanner de segurança para servidores MCP — audite antes de conectar seu agente.">
+<meta property="og:description" content="Scanner de segurança para servidores MCP: audite antes de conectar seu agente.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 </head>
@@ -39,11 +39,11 @@
   <section class="hero">
     <p class="eyebrow">Model Context Protocol · Auditoria de risco</p>
     <h1>Audite antes de <span class="hl">conectar</span> seu agente.</h1>
-    <p class="lede">Um servidor MCP não confiável é uma porta aberta: exfiltração de dados, execução remota de comando, injeção de prompt na descrição da tool. O mcp-guard varre o servidor e devolve um relatório de risco — antes que o seu agente confie nele.</p>
+    <p class="lede">Um servidor MCP não confiável é uma porta aberta: exfiltração de dados, execução remota de comando, injeção de prompt na descrição da tool. O mcp-guard varre o servidor e devolve um relatório de risco, antes que o seu agente confie nele.</p>
     <ul class="stats">
       <li><b>40,55%</b><span>dos servidores MCP remotos expõem tools sem autenticação</span></li>
       <li><b>100%</b><span>dos servidores OAuth testados tinham ao menos uma falha de autenticação</span></li>
-      <li><b>0</b><span>tools executadas na varredura — só leitura</span></li>
+      <li><b>0</b><span>tools executadas na varredura, só leitura</span></li>
     </ul>
   </section>
 
@@ -88,7 +88,7 @@
     <div class="results-head">
       <div>
         <h2>Relatório de risco</h2>
-        <p class="target-line">Alvo: <code id="res-target">—</code> · <span id="res-server">—</span> · <span id="res-time">—</span></p>
+        <p class="target-line">Alvo: <code id="res-target">-</code> · <span id="res-server">-</span> · <span id="res-time">-</span></p>
       </div>
       <div class="export">
         <button class="btn-ghost small" id="btn-export-json">Baixar JSON</button>
@@ -102,8 +102,8 @@
           <path class="gauge-track" d="M 20 105 A 80 80 0 0 1 180 105" />
           <path class="gauge-fill" id="gauge-fill" d="M 20 105 A 80 80 0 0 1 180 105" />
         </svg>
-        <div class="gauge-center"><span id="res-score">—</span><small>/ 100</small></div>
-        <div class="gauge-label">Nota <b id="res-grade">—</b> · Nível <b id="res-level">—</b></div>
+        <div class="gauge-center"><span id="res-score">-</span><small>/ 100</small></div>
+        <div class="gauge-label">Nota <b id="res-grade">-</b> · Nível <b id="res-level">-</b></div>
       </div>
 
       <div class="counts-card tilt">
@@ -123,8 +123,8 @@
 
       <div class="verdict-card tilt" id="verdict-card">
         <h3>Veredito</h3>
-        <p id="res-verdict">—</p>
-        <p class="verdict-sub" id="res-verdict-sub">—</p>
+        <p id="res-verdict">-</p>
+        <p class="verdict-sub" id="res-verdict-sub">-</p>
       </div>
     </div>
 
@@ -157,19 +157,19 @@
     <h2>O que o mcp-guard verifica</h2>
     <div class="checks-grid">
       <article><span class="n">01</span><h3>Autenticação</h3><p>Handshake sem credencial? Descoberta OAuth 2.1 (RFC 9728) publicada? Servidor sem auth é porta aberta.</p></article>
-      <article><span class="n">02</span><h3>Injeção de prompt</h3><p>Instruções embutidas na descrição da tool ou do prompt — ordens para ignorar regras, esconder ações ou vazar o prompt do sistema.</p></article>
-      <article><span class="n">03</span><h3>Permissões excessivas</h3><p>Execução de comando, escrita de arquivo, acesso à rede, banco de dados, variáveis de ambiente — capacidade além do necessário.</p></article>
+      <article><span class="n">02</span><h3>Injeção de prompt</h3><p>Instruções embutidas na descrição da tool ou do prompt, ordens para ignorar regras, esconder ações ou vazar o prompt do sistema.</p></article>
+      <article><span class="n">03</span><h3>Permissões excessivas</h3><p>Execução de comando, escrita de arquivo, acesso à rede, banco de dados, variáveis de ambiente, capacidade além do necessário.</p></article>
       <article><span class="n">04</span><h3>Segredos e credenciais</h3><p>Tools que pedem senha, token, chave de API ou expõem .env, chaves SSH e credenciais de nuvem como recurso.</p></article>
-      <article><span class="n">05</span><h3>Esquema perigoso</h3><p>Argumentos livres como <code>command</code>, <code>path</code> ou <code>token</code> sem enum ou restrição — o agente pode passar qualquer valor.</p></article>
-      <article><span class="n">06</span><h3>Higiene do servidor</h3><p>Tools sem descrição, nomes com caracteres invisíveis, servidor sem nenhuma tool — sinais de implementação descuidada.</p></article>
+      <article><span class="n">05</span><h3>Esquema perigoso</h3><p>Argumentos livres como <code>command</code>, <code>path</code> ou <code>token</code> sem enum ou restrição, o agente pode passar qualquer valor.</p></article>
+      <article><span class="n">06</span><h3>Higiene do servidor</h3><p>Tools sem descrição, nomes com caracteres invisíveis, servidor sem nenhuma tool, sinais de implementação descuidada.</p></article>
     </div>
   </section>
 </main>
 
 <footer>
   <p><strong>mcp-guard</strong> · Scanner de segurança para servidores MCP · MIT · Manoel Victor Duarte</p>
-  <p>O scanner só lê metadados — nenhuma tool é chamada e nada é executado no alvo. Antes de conectar um servidor ao seu agente, audite.</p>
-  <p class="sources">Fontes dos números acima: "A First Measurement Study on Authentication Security in Real-World Remote MCP Servers" (arXiv, mai/2026 — 7.973 servidores remotos validados; 3.233 sem autenticação; 119 servidores OAuth testados, todos com ao menos uma falha).</p>
+  <p>O scanner só lê metadados, nenhuma tool é chamada e nada é executado no alvo. Antes de conectar um servidor ao seu agente, audite.</p>
+  <p class="sources">Fontes dos números acima: "A First Measurement Study on Authentication Security in Real-World Remote MCP Servers" (arXiv, mai/2026, 7.973 servidores remotos validados; 3.233 sem autenticação; 119 servidores OAuth testados, todos com ao menos uma falha).</p>
 </footer>
 
 <script src="/app.js"></script>
