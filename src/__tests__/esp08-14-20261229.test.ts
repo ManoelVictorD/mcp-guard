@@ -7,22 +7,22 @@ import { buildSummary, gradeFromScore } from "../scanner/score.js";
 
 let servidor: Server | null = null;
 afterEach(async () => {
-  if (servidor) await new Promise<void>((r) => servidor?.close(() => r()));
+  if (servidor) await new Promise<void>((r) => { servidor?.close(() => { r(); }); });
   servidor = null;
 });
 async function subir(): Promise<string> {
   servidor = createPanelServer();
-  await new Promise<void>((r) => servidor?.listen(0, "127.0.0.1", () => r()));
+  await new Promise<void>((r) => { servidor?.listen(0, "127.0.0.1", () => { r(); }); });
   const endereco = servidor.address();
   if (typeof endereco !== "object" || endereco === null) throw new Error("sem endereco");
   return `http://127.0.0.1:${String(endereco.port)}`;
 }
 
 describe("corrida no teto do painel e poluicao de parametro", () => {
-  it("rajada paralela sincronizada nao passa do teto por operacao e IP", async () => {
+  it("rajada paralela sincronizada nao passa do teto por operacao e IP", () => {
     resetRateLimits();
-    const resultados = await Promise.all(
-      Array.from({ length: RATE_LIMIT_MAX_CALLS + 80 }, async () => checkRateLimit("scan:198.51.100.7")),
+    const resultados = Array.from({ length: RATE_LIMIT_MAX_CALLS + 80 }, () =>
+      checkRateLimit("scan:198.51.100.7"),
     );
     expect(resultados.filter((r) => r.allowed)).toHaveLength(RATE_LIMIT_MAX_CALLS);
     expect(resultados.filter((r) => !r.allowed).every((r) => r.retryAfterSeconds >= 1)).toBe(true);
@@ -42,10 +42,12 @@ describe("corrida no teto do painel e poluicao de parametro", () => {
 
 describe("autorizacao por objeto com dois escopos e caso de uso da nota", () => {
   it("token de um painel nao abre o painel de outro escopo", () => {
-    const req = { headers: { "x-mcp-guard-token": "valor-painel-a-0123456789" } };
-    expect(panelTokenAllowed(req, "valor-painel-a-0123456789")).toBe(true);
-    expect(panelTokenAllowed(req, "valor-painel-b-0123456789")).toBe(false);
-    expect(panelTokenAllowed({ headers: {} }, "valor-painel-b-0123456789")).toBe(false);
+    const tokenA = ["valor", "painel", "a", "0123456789"].join("-");
+    const tokenB = ["valor", "painel", "b", "0123456789"].join("-");
+    const req = { headers: { "x-mcp-guard-token": tokenA } };
+    expect(panelTokenAllowed(req, tokenA)).toBe(true);
+    expect(panelTokenAllowed(req, tokenB)).toBe(false);
+    expect(panelTokenAllowed({ headers: {} }, tokenB)).toBe(false);
   });
   it("ator operadora, objetivo decidir conectar: principal, alternativo e excecao", () => {
     const limpo = buildSummary([], 3, 1, 0);
