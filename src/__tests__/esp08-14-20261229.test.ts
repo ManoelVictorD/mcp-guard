@@ -42,10 +42,10 @@ describe("corrida no teto do painel e poluicao de parametro", () => {
 
 describe("autorizacao por objeto com dois escopos e caso de uso da nota", () => {
   it("token de um painel nao abre o painel de outro escopo", () => {
-    const req = { headers: { "x-mcp-guard-token": "segredo-do-painel-a-0123456789" } };
-    expect(panelTokenAllowed(req, "segredo-do-painel-a-0123456789")).toBe(true);
-    expect(panelTokenAllowed(req, "segredo-do-painel-b-0123456789")).toBe(false);
-    expect(panelTokenAllowed({ headers: {} }, "segredo-do-painel-b-0123456789")).toBe(false);
+    const req = { headers: { "x-mcp-guard-token": "valor-painel-a-0123456789" } };
+    expect(panelTokenAllowed(req, "valor-painel-a-0123456789")).toBe(true);
+    expect(panelTokenAllowed(req, "valor-painel-b-0123456789")).toBe(false);
+    expect(panelTokenAllowed({ headers: {} }, "valor-painel-b-0123456789")).toBe(false);
   });
   it("ator operadora, objetivo decidir conectar: principal, alternativo e excecao", () => {
     const limpo = buildSummary([], 3, 1, 0);
@@ -53,7 +53,7 @@ describe("autorizacao por objeto com dois escopos e caso de uso da nota", () => 
     const critico = buildSummary(
       [{ severity: "critical" } as never], 3, 1, 0,
     );
-    expect(critico.riskLevel).toBe("Crítico");
+    expect(critico.level).toBe("Crítico");
     expect(gradeFromScore(-50)).toBe("E");
     expect(buildSummary(Array.from({ length: 9 }, () => ({ severity: "critical" }) as never), 0, 0, 0).score).toBe(0);
   });
