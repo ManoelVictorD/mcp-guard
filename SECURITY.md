@@ -87,3 +87,13 @@ Quando uma vulnerabilidade ou incidente for encontrado neste projeto:
    causa raiz, o que mudou para não repetir).
 
 Veja o modelo de ameaças completo em [`THREAT-MODEL.md`](THREAT-MODEL.md).
+
+## Conferir a release antes de rodar (29/12/2026, SSDF PS.2)
+
+Scanner de segurança precisa provar a própria origem. Cada release por tag
+SemVer traz `sbom.spdx.json` atestado pelo workflow de release. Verificação:
+`gh attestation verify sbom.spdx.json --repo ManoelVictorD/mcp-guard`,
+depois de baixar o arquivo da release. Se a atestação falhar, trate o
+binário como estranho e não execute contra servidor nenhum. O processo de
+assinatura é revisto a cada rotação, incluindo as permissões de atestação
+do workflow.

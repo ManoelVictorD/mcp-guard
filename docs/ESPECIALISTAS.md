@@ -78,3 +78,25 @@ Veredito ESP-01: PASSA nesta passada, amarrado ao HEAD base `cec3d9409ce116f92d2
 ## ESP-01 Produto, passada de 28/12/2026
 
 Base relida no remoto antes da edição: `13638956e823` (`13638956e823985f87fb4b503d56d8851807cd1f`). Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia: teste de porta falsa com funcionalidade candidata específica deste produto, ponto de entrada honesto, hipótese e limiar de decisão definidos antes da exposição, registro do resultado declarado como não executado até a janela rodar e retirada da porta ao fim da janela; e sensibilidade de preço de Van Westendorp com conceito precificado e unidade de cobrança declarados antes da coleta, as quatro perguntas abertas, critério para resposta inválida, curvas acumuladas e faixa aceitável entre o ponto de barateza marginal e o ponto de encarecimento marginal, com ponto de indiferença e ponto ótimo só como referência de percepção e decisão cruzada com custo, margem e teste real de compra. Nenhum número, usuário, métrica, amostra ou preço inventado como fato; estimativa declarada como estimativa e coleta não executada registrada como tal. Vereditos existentes das demais disciplinas preservados sem alteração.
+
+## ESP-08 a ESP-14 em 29/12/2026, práticas A190 e A192
+
+HEAD base conferido antes da edição:
+`c78d18097a9836cfb3ba2f23e5d41fd306a144d4`. Aqui o centro é o painel local
+que dispara a varredura e a nota que decide a conexão.
+
+ESP-08 fica N/A: não existe Electron nem janela desktop neste scanner, só
+CLI e painel web local, confirmado nos manifestos. ESP-09 também N/A, sem
+firmware ou dispositivo, logo sem queda de energia de aparelho e sem senha
+de fábrica para trocar. ESP-10 PASSA pela capacidade declarada do painel em
+`docs/SLO.md`, com tetos do próprio código e saturação provada; orçamento
+de pods é N/A sem Kubernetes no repositório. ESP-11 PASSA com rajada
+paralela sincronizada parando exatamente no teto por operação e IP, e com
+parâmetro duplicado na consulta, cookie duplicado e chave JSON duplicada no
+corpo sem mudar a decisão nem ecoar o alvo recusado, em
+`src/__tests__/esp08-14-20261229.test.ts`. ESP-12 PASSA com token de um
+escopo recusado no outro e instrução de verificação da release em
+`SECURITY.md`. ESP-13 PASSA com prazo do alvo e do relatório em
+`PRIVACY.md`, sem persistência e sem risco alto fundamentado. ESP-14 PASSA
+com caso de uso da nota, fluxo limpo, crítico derrubando o nível e erro
+provável de nota fora da faixa contido no piso.
