@@ -100,3 +100,7 @@ escopo recusado no outro e instrução de verificação da release em
 `PRIVACY.md`, sem persistência e sem risco alto fundamentado. ESP-14 PASSA
 com caso de uso da nota, fluxo limpo, crítico derrubando o nível e erro
 provável de nota fora da faixa contido no piso.
+
+## ESP-01 Produto, passada de 30/12/2026
+
+Base relida no remoto antes da edição: `fe5a169fcfac` (`fe5a169fcfac495a4b36aca6196765f50e5e28b3`). Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia: análise conjunta de escolha com atributos e níveis reais deste produto, perfis completos combinados, proibição declarada antes de montar os perfis, tarefa de escolha com opção de não escolher nenhum, hipótese registrada antes da coleta, amostra alvo declarada como estimativa, utilidades parciais e importância relativa só após a coleta, simulação só dentro dos níveis testados e decisão cruzada com custo e teste real de compra. Registro declarado NÃO executado e sem coleta até rodar; nenhum número, demanda, preferência ou preço inventado como fato. Vereditos existentes das demais disciplinas preservados sem alteração.
