@@ -159,7 +159,7 @@ describe("vetores 13–14: injeção de prompt via servidor analisado (M4)", () 
         { client, serverInfo, skipAuthProbe: true },
       );
     } finally {
-      await client.close().catch(() => undefined);
+      await client.close().catch(() => undefined); // fechamento de limpeza: o resultado da varredura ja foi decidido
     }
   }
 

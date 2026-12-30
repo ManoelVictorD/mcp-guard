@@ -296,7 +296,7 @@ export async function scanTarget(input: unknown, options: ScanOptions = {}): Pro
     );
   } finally {
     if (ownsClient) {
-      await client.close().catch(() => undefined);
+      await client.close().catch(() => undefined); // cliente próprio encerrado na limpeza, sem mascarar o relatório
     }
   }
 

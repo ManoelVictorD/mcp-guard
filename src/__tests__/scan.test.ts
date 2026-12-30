@@ -92,7 +92,7 @@ async function scanInMemory(server: McpServer, name: string): Promise<ReturnType
       { client, serverInfo, skipAuthProbe: true },
     );
   } finally {
-    await client.close().catch(() => undefined);
+    await client.close().catch(() => undefined); // fechamento de limpeza: o resultado da varredura ja foi decidido
   }
 }
 

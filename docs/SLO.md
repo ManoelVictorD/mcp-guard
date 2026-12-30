@@ -20,3 +20,7 @@ excedente recebe 429 com tempo de espera, sem tocar a rede. Perda da única
 instância local encerra o painel sem perda de dado, porque nada é gravado.
 PodDisruptionBudget não se aplica: não há Kubernetes nem réplica neste
 repositório, conferido por busca em 29/12/2026.
+
+## Quando chamar uma pessoa (ESP-20, 2026-12-30)
+
+Neste scanner, chamar uma pessoa exige o trio completo ao mesmo tempo. Urgência: um servidor perigoso está recebendo veredito limpo, ou um servidor são está sendo condenado por achado inventado, e isso está valendo agora para quem for conectar. Ação possível: a pessoa chamada pode segurar a recomendação, corrigir a regra ou marcar o relatório como não confiável antes da próxima conexão. Impacto visível: o erro aparece para quem usa, no relatório ou no painel, e pode virar agente conectado a ferramenta hostil. Lentidão de varredura, fuzz demorado e baseline visual fora do lugar não chamam ninguém sozinhos; entram na fila com registro, porque não mudam o veredito que o usuário lê.

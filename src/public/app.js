@@ -44,6 +44,9 @@ function setTab(tab) {
   });
   $("field-stdio").classList.toggle("hidden", tab !== "stdio");
   $("field-http").classList.toggle("hidden", tab !== "http");
+  document.title = tab === "http"
+    ? "Servidor remoto (HTTP): mcp-guard, audite antes de conectar"
+    : "Servidor local (stdio): mcp-guard, audite antes de conectar";
 }
 
 document.querySelectorAll(".tab").forEach((el) => {
@@ -99,7 +102,7 @@ async function runScan(payload) {
         res = await doFetch(token);
       }
     }
-    const data = await res.json().catch(() => null);
+    const data = await res.json().catch(() => null); // corpo não JSON cai na mensagem de erro logo abaixo
     if (!res.ok) {
       showError((data && data.error) || "Falha na varredura. Verifique o alvo e tente de novo.");
       return;
@@ -331,5 +334,5 @@ $("btn-export-html").addEventListener("click", () => {
 });
 
 // Saúde do painel ao carregar (falha silenciosa — o painel continua útil).
-fetch("/api/health").catch(() => undefined);
+fetch("/api/health").catch(() => undefined); // sonda de saúde opcional: sem resposta, o painel segue útil
 document.querySelector('[data-estado="carregando"]')?.remove();

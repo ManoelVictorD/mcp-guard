@@ -97,7 +97,7 @@ describe("ESP-14 migracao/dados", () => {
     for (const chave of CFG.storageKeys) {
       const valor = (() => {
         try { return JSON.parse(loja.get(chave) ?? "null") as unknown; }
-        catch { return null; }
+        catch { return null; } // valor gravado ilegível conta como ausente, e a asserção seguinte cobra isso
       })();
       expect(valor).toBeNull();
     }

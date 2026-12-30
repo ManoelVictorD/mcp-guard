@@ -104,7 +104,7 @@ function hostnameOf(value: string | undefined): string | null {
   try {
     return new URL(value.includes("://") ? value : `http://${value}`).hostname.toLowerCase();
   } catch {
-    return null;
+    return null; // host fora do formato de URL não vira origem aceita
   }
 }
 

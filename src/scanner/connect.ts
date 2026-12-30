@@ -142,7 +142,7 @@ export async function probeHttpAuth(url: string): Promise<Finding[]> {
         owasp: "OWASP A07 (Falhas de Autenticação)",
       });
     } finally {
-      await client.close().catch(() => undefined);
+      await client.close().catch(() => undefined); // fechamento de limpeza: o resultado da varredura ja foi decidido
     }
   } catch {
     // Erro de rede/timeout na sonda: não é achado de auth — o scan principal
