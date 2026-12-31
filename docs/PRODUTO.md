@@ -142,3 +142,32 @@ Hipótese declarada antes da coleta: a varredura agendada com aviso de piora pes
 Amostra alvo: estimativa de planejamento: 30 pessoas válidas do perfil acima, antes de ler qualquer utilidade. É estimativa de planejamento declarada como estimativa, não contagem de gente já ouvida.
 Leitura, só depois da coleta: utilidades parciais por nível de cada atributo e importância relativa de cada atributo calculadas das escolhas, com a incerteza declarada ao lado. Simulação de perfil novo só dentro dos níveis testados, nunca extrapolando nível que ninguém escolheu. A decisão final cruza utilidade e importância com custo de construir e manter cada nível e com teste real de compra, porque escolha declarada em tarefa não é compra.
 Registro: análise NÃO executada até 30/12/2026, sem coleta, sem respondente e sem utilidade calculada. Nenhum número de demanda, preferência ou preço é afirmado aqui. Quando a coleta rodar, amostra real, tarefas aplicadas, utilidades parciais, importância relativa, simulações dentro dos níveis testados e a decisão tomada entram nesta seção, e a hipótese acima é conferida contra o resultado.
+
+## Priorização MoSCoW por prazo fixo, 31/12/2026
+
+Prazo fechado nomeado: o scanner de segurança para servidores MCP utilizável por linha de comando antes da conexão do agente, com nota de risco e achados explicados, fechado em quatro semanas contadas da abertura do ciclo de entrega. A data desse marco não se move quando o trabalho aperta; quem cede é o escopo, rebaixando ou cortando requisito pelas categorias abaixo. Nenhuma data de cliente, demanda, usuário, métrica ou preço é afirmada aqui como fato: o marco é a entrega do próprio produto, e a classificação vale para esse prazo.
+
+Repartição do esforço do prazo: Must Have com 58 por cento, abaixo do teto de sessenta por cento; Should Have com 22 por cento; Could Have com 20 por cento, em torno de vinte por cento como contingência que absorve atraso sem tocar no núcleo. Must Have só entra quando, sem o item, a entrega perde o sentido ou fica ilegal, insegura ou inviável.
+
+### Must Have, sem o qual a entrega não sai neste prazo
+
+- varredura do servidor alvo antes da conexão, respondendo o que ele pode fazer com quem conecta: sem a resposta prévia o agente conecta no escuro, que é exatamente a dor que o produto existe para fechar.
+- nota de risco de zero a cem com nível declarado e achados nomeados um a um: nota sem achado nomeado não permite decidir nem corrigir, e decisão sem motivo inviabiliza a aprovação do servidor.
+- detecção de ferramenta exposta sem autenticação e de escopo perigoso como comando e arquivo: são as classes que transformam servidor inocente em porta de entrada; sem elas a varredura é decorativa.
+
+### Should Have, importante e cortável se o prazo apertar
+
+- histórico de varreduras por servidor com a evolução dos achados: mostra se o servidor piorou depois de aprovado, mas a varredura pontual já barra a conexão ruim.
+- regras próprias da equipe somadas às regras que vêm com o scanner: adapta o critério à política interna, sem ser condição para a primeira aprovação.
+
+### Could Have, contingência em torno de vinte por cento do esforço
+
+- reprovação automática no CI quando o achado passa do teto declarado pela equipe: automatiza o portão de entrada e usa a contingência do prazo se o núcleo fechar antes.
+- varredura agendada com aviso quando servidor aprovado ganha achado alto ou crítico: vigia a mudança depois da aprovação, embora a conferência manual já cubra o caso.
+
+### Won't Have this time, exclusão registrada para este prazo
+
+- correção automática do servidor de terceiro varrido: exclusão registrada para este prazo: o scanner audita e aponta, não altera código alheio, e corrigir sem dono seria invasão.
+- selo público de servidor aprovado emitido em nome de terceiro: exclusão registrada para este prazo: selo sem governança e sem responsabilidade definida criaria confiança falsa em quem conecta.
+
+Regra nova de varredura descoberta no ciclo entra na fila seguinte se ameaçar a data, porque o escopo cede e o prazo do marco permanece. Reclassificação de requisito só com registro datado nesta seção, e o excluído não retorna por pedido informal.
