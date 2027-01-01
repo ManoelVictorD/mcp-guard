@@ -171,3 +171,43 @@ Repartição do esforço do prazo: Must Have com 58 por cento, abaixo do teto de
 - selo público de servidor aprovado emitido em nome de terceiro: exclusão registrada para este prazo: selo sem governança e sem responsabilidade definida criaria confiança falsa em quem conecta.
 
 Regra nova de varredura descoberta no ciclo entra na fila seguinte se ameaçar a data, porque o escopo cede e o prazo do marco permanece. Reclassificação de requisito só com registro datado nesta seção, e o excluído não retorna por pedido informal.
+
+## Pontuação RICE e OKR, 01/01/2027
+
+### Pontuação RICE das iniciativas candidatas (A198)
+
+Conectar agente a servidor MCP sem varrer antes é entregar a chave e torcer. As candidatas disputam o roteiro do scanner e foram pontuadas pelo quanto reduzem conexão no escuro para quem aprova servidor em equipe.
+
+Período nomeado: trimestre. Alcance em varreduras estimadas no cenário de planejamento: número declarado como estimativa de planejamento para comparar candidatas, nunca métrica de usuário, demanda ou receita afirmada como fato, porque não há medição de uso registrada neste documento. Impacto por pessoa na escala fixa de 3 maciço, 2 alto, 1 médio, 0,5 baixo e 0,25 mínimo. Confiança em 100, 80 ou 50 por cento conforme a evidência da estimativa. Esforço total de produto, design e engenharia em pessoas-mês, com mínimo de meio mês. Fórmula refeita em cada linha: pontuação igual a alcance vezes impacto vezes confiança, dividido pelo esforço.
+
+| Iniciativa candidata | Alcance estimado | Impacto | Confiança | Esforço em pessoas-mês | Pontuação RICE |
+|---|---|---|---|---|---|
+| publicação como pacote instalável globalmente para varrer com um comando | 1100 | 1 | 80 por cento | 0,5 | 1760 |
+| reprovação automática no CI quando achado passa do teto declarado pela equipe | 800 | 2 | 80 por cento | 1 | 1280 |
+| detecção de exfiltração e de escopo perigoso também via resources do servidor | 900 | 2 | 50 por cento | 2 | 450 |
+| fuzzing das regras de detecção contra descrição malformada e ofuscada | 500 | 1 | 80 por cento | 1 | 400 |
+| histórico de varreduras por servidor com evolução dos achados entre aprovações | 650 | 1 | 80 por cento | 1,5 | 346,7 |
+
+Motivo de cada estimativa, na mesma ordem da tabela:
+
+- publicação como pacote instalável globalmente para varrer com um comando: fricção de instalação é onde a varredura prévia morre na prática.
+- reprovação automática no CI quando achado passa do teto declarado pela equipe: portão automático não depende de alguém lembrar de varrer.
+- detecção de exfiltração e de escopo perigoso também via resources do servidor: ferramenta não é a única porta: recurso lido também carrega ordem e dado.
+- fuzzing das regras de detecção contra descrição malformada e ofuscada: regra que só pega o ataque bem comportado dá falsa sensação de aprovação.
+- histórico de varreduras por servidor com evolução dos achados entre aprovações: servidor aprovado que piora depois precisa aparecer sem nova denúncia.
+
+Ordenação resultante: 1º publicação como pacote instalável globalmente para varrer com um comando (1760); 2º reprovação automática no CI quando achado passa do teto declarado pela equipe (1280); 3º detecção de exfiltração e de escopo perigoso também via resources do servidor (450); 4º fuzzing das regras de detecção contra descrição malformada e ofuscada (400); 5º histórico de varreduras por servidor com evolução dos achados entre aprovações (346,7). Limiar de corte deste ciclo: pontuação de 440 ou mais entra no próximo ciclo, o que seleciona 3 de 5 candidatas; abaixo do limiar, a iniciativa fica na fila e só sobe com estimativa nova registrada. A ordem não é regra rígida diante de dependência obrigatória ou item indispensável: item fora da ordem exige motivo escrito e datado nesta seção, e a tabela é reavaliada quando qualquer estimativa mudar.
+
+### OKR do ciclo (A202)
+
+O rumo é nenhum agente conectar sem saber o que o servidor pode fazer com ele. Nota de risco sem achado nomeado não serve para decidir, e varredura que executa ferramenta do alvo trai o próprio propósito.
+
+Ciclo declarado: primeiro trimestre de 2027. Objetivo qualitativo: nenhum agente conecta a servidor MCP sem saber antes o que esse servidor pode fazer com quem conecta.
+
+Resultados-chave mensuráveis, cada um com valor de partida verificável no estado atual do produto, meta do ciclo e evidência fácil de conferir. Nenhum cliente, demanda ou métrica de uso é inventado como fato: partida é o que o repositório mostra hoje, e meta é compromisso de produto, não promessa a terceiro.
+
+- Resultado-chave 1: achados altos e críticos com regra nomeada e evidência no relatório. Partida: nota de zero a cem com achados nomeados já existe. Meta: 100 por cento dos achados altos e críticos com regra e evidência no conjunto de cenários. Evidência: relatórios dos cenários conferidos achado a achado.
+- Resultado-chave 2: execuções de ferramenta do servidor alvo durante a varredura. Partida: scanner somente leitura, sem executar chamada de ferramenta do alvo. Meta: 0 execuções provadas em teste com servidor simulado que registra chamadas. Evidência: registro do servidor simulado executado na suíte.
+- Resultado-chave 3: servidores simulados adversários classificados com veredito esperado. Partida: tetos e tempos limite declarados, sem contagem publicada de cenários adversários. Meta: 30 servidores simulados classificados com o veredito esperado. Evidência: cenários versionados com nota e achados esperados.
+
+Conferência ao longo do ciclo registrada e datada nesta seção, sem transformar a lista em lista de tarefas: resultado-chave descreve resultado, não atividade. Ao fim do ciclo, nota de 0 a 1 por resultado a partir da evidência, com média em torno de 0,6 a 0,7 tratada como sinal de ambição saudável e nota cheia repetida tratada como meta pouco ambiciosa para o ciclo seguinte. A nota nunca avalia pessoa.
